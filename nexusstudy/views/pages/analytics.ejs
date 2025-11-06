@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analítica Avanzada - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        /* Estilos del sistema de recordatorios */
+        .reminder-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 22px;
+            padding: 0;
+            margin: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: transparent;
+        }
+
+        .reminder-bell:hover {
+            background: rgba(79, 91, 147, 0.1);
+            transform: scale(1.05);
+        }
+
+        .reminder-bell .badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 18px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.4);
+        }
+
+        .reminders-panel {
+            position: fixed;
+            top: 70px;
+            right: 80px;
+            width: 380px;
+            max-height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            z-index: 9999;
+            overflow: hidden;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reminders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, #4f5b93 0%, #667eea 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .reminders-header .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+            line-height: 1;
+        }
+
+        .reminders-header .close-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .refresh-btn:active {
+            transform: rotate(180deg);
+        }
+
+        .reminders-list {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .reminder-item {
+            padding: 16px 18px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            gap: 14px;
+            align-items: start;
+            position: relative;
+        }
+
+        .reminder-item:hover {
+            background: #f8f9fa;
+            transform: translateX(4px);
+        }
+
+        .reminder-item:hover::before {
+            content: '→';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #4f5b93;
+            font-weight: bold;
+        }
+
+        .reminder-item:active {
+            background: #e9ecef;
+            transform: translateX(2px);
+        }
+
+        .reminder-item:last-child {
+            border-bottom: none;
+        }
+
+        .reminder-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .reminder-content {
+            flex: 1;
+        }
+
+        .reminder-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .reminder-desc {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .reminder-time {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        .no-reminders {
+            padding: 40px 20px;
+            text-align: center;
+            color: #95a5a6;
+        }
+
+        .no-reminders-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        .loading {
+            padding: 40px 20px;
+            text-align: center;
+            color: #95a5a6;
+        }
+
+        .reminders-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .reminders-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .reminders-list::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 3px;
+        }
+
+        .reminders-list::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+
+        @media (max-width: 768px) {
+            .reminders-panel {
+                right: 10px;
+                left: 10px;
+                width: auto;
+            }
+        }
+
+       /* ===== ANALYTICS - ESTILOS ESPECIFICOS ===== */
+.analytics-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.analytics-header {
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+.analytics-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.analytics-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.analytics-section {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.alerts-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.alerts-table thead {
+    background: var(--bg-secondary);
+}
+
+.alerts-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border);
+}
+
+.alerts-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.alerts-table tbody tr:hover {
+    background: var(--bg-secondary);
+}
+
+.urgency-badge {
+    display: inline-block;
+    padding: 0.375rem 0.875rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.urgency-urgent {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+.urgency-media {
+    background: rgba(217, 119, 6, 0.1);
+    color: var(--warning);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+}
+
+.urgency-baja {
+    background: rgba(5, 150, 105, 0.1);
+    color: var(--success);
+    border: 1px solid rgba(5, 150, 105, 0.3);
+}
+
+.explain-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.explain-btn {
+    padding: 0.75rem 1.5rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.explain-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.explain-result {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    opacity: 0.3;
+    margin-bottom: 1rem;
+}
+
+/* Stat cards para analytics */
+.stat-card {
+    background: var(--bg-secondary);
+    padding: 1.5rem;
+    border-radius: var(--radius-xl);
+    text-align: center;
+    transition: transform 0.2s;
+    border: 1px solid var(--border-light);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.stat-sublabel {
+    color: var(--success);
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.stat-card-orange .stat-value { color: var(--warning); }
+.stat-card-green .stat-value { color: var(--success); }
+.stat-card-purple .stat-value { color: #7c3aed; }
+
+        
+
+
+/* Estilos para explicación de consulta */
+.query-explanation {
+    background: var(--bg-secondary);
+    padding: 1.5rem;
+    border-radius: var(--radius-xl);
+    margin-top: 2rem;
+    border-left: 4px solid var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.query-explanation h4 {
+    margin: 0 0 0.75rem 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.query-explanation h4 i {
+    color: var(--primary);
+}
+
+.query-explanation p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.query-explanation ul {
+    color: var(--text-secondary);
+    margin-top: 0.75rem;
+    line-height: 1.8;
+    padding-left: 1.5rem;
+}
+
+.query-explanation ul li strong {
+    color: var(--text-primary);
+}
+
+.query-explanation .utility-note {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.query-explanation .utility-note strong {
+    color: var(--primary);
+}
+
+    </style>
+</head>
+<body style="background: var(--bg-primary);">
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Inicio</a></li>
+                    <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="/notes" class="nav-link">Apuntes</a></li>
+                    <li><a href="/subjects" class="nav-link">Materias</a></li>
+                    <li><a href="/tasks" class="nav-link">Tareas</a></li>
+                    <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                    <li><a href="/games" class="nav-link">Juegos</a></li>
+                    <li><a href="/analytics" class="nav-link active">Analytics</a></li>
+                </ul>
+            </nav>
+            <% if (user) { %>
+            <div class="user-menu-container" style="display: flex; align-items: center; gap: 15px;">
+                <button class="user-menu-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                    <div class="user-menu-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                            <div class="user-details">
+                                <p class="user-name"><%= user.email %></p>
+                                <p class="user-role">Estudiante</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a href="/logout" class="user-menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </header>
+
+    <div class="analytics-container">
+        <div class="analytics-header">
+            <h1 class="analytics-title">📊 Analítica Avanzada</h1>
+            <p class="analytics-subtitle">Consultas SQL avanzadas y análisis de rendimiento</p>
+        </div>
+
+        <!-- Sección 1: Alertas unificadas (UNION) -->
+        <section class="analytics-section">
+            <h2 class="section-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Items que requieren atención
+            </h2>
+            
+            <% if (alertas && alertas.length > 0) { %>
+            <table class="alerts-table">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Título</th>
+                        <th>Materia</th>
+                        <th>Urgencia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% alertas.forEach(alerta => { 
+                        let urgencyClass = 'urgency-baja';
+                        if (alerta.nivel_urgencia === 'URGENTE') urgencyClass = 'urgency-urgent';
+                        else if (alerta.nivel_urgencia === 'MEDIA') urgencyClass = 'urgency-media';
+                    %>
+                    <tr>
+                        <td><strong><%= alerta.tipo_alerta %></strong></td>
+                        <td><%= alerta.titulo %></td>
+                        <td><%= alerta.materia || 'N/A' %></td>
+                        <td>
+                            <span class="urgency-badge <%= urgencyClass %>">
+                                <%= alerta.nivel_urgencia %>
+                            </span>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+            <% } else { %>
+            <div class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <p><strong>¡Todo en orden!</strong></p>
+                <p>No hay items que requieran atención inmediata</p>
+            </div>
+            <% } %>
+        </section>
+
+<!-- =====================================================
+     SECCIÓN 2: Estadísticas Combinadas (CON SESIÓN ACTIVA)
+     ===================================================== -->
+<section class="analytics-section">
+    <h2 class="section-title">
+        <i class="fas fa-clock"></i>
+        Estadísticas Combinadas de Estudio
+    </h2>
+    
+    <% if (combinedStats && combinedStats.length > 0) { %>
+    <div style="overflow-x: auto;">
+        <table class="alerts-table">
+            <thead>
+                <tr>
+                    <th>Tipo de Sesión</th>
+                    <th>Materia</th>
+                    <th>Fecha</th>
+                    <th>Duración (min)</th>
+                    <th>Interrupciones</th>
+                </tr>
+            </thead>
+         <tbody id="statsTableBody">
+    <% combinedStats.forEach((sesion, index) => { %>
+    <tr class="<%= sesion.sesion_activa ? 'active-session-row' : '' %>">
+        <td>
+            <span class="urgency-badge <%= sesion.tipo_sesion === 'Pomodoro' ? 'urgency-media' : 'urgency-baja' %>">
+                <%= sesion.tipo_sesion %>
+            </span>
+        </td>
+        <td><%= sesion.materia || 'Sin materia' %></td>
+        <td><%= new Date(sesion.fecha).toLocaleDateString('es-ES') %></td>
+        <td>
+            <strong><%= sesion.duracion_minutos %></strong>
+        </td>
+        <td>
+            <% if (sesion.interrupciones !== null) { %>
+                <%= sesion.interrupciones %>
+            <% } else { %>
+                <span style="color: #95a5a6;">N/A</span>
+            <% } %>
+        </td>
+    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Resumen estadístico -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem;">
+        <%
+            // Calcular totales excluyendo sesión activa para histórico
+             const totalMinutos = combinedStats.reduce((sum, s) => sum + (s.duracion_minutos || 0), 0);
+        const totalPomodoros = combinedStats.filter(s => s.tipo_sesion === 'Pomodoro').length;
+        const totalSesiones = combinedStats.filter(s => s.tipo_sesion === 'Sesión Regular').length;
+        %>
+        
+        <div class="stat-card">
+            <div class="stat-value" id="totalMinutesDisplay"><%= totalMinutos %></div>
+            <div class="stat-label">Minutos Totales</div>
+            <% if (typeof sesionActiva !== 'undefined' && sesionActiva) { %>
+<div class="stat-sublabel">● Actualizándose...</div>
+<% } %>
+        </div>
+        <div class="stat-card stat-card-orange">
+            <div class="stat-value"><%= totalPomodoros %></div>
+            <div class="stat-label">Pomodoros</div>
+        </div>
+        <div class="stat-card stat-card-green">
+            <div class="stat-value"><%= totalSesiones %></div>
+            <div class="stat-label">Sesiones Regulares</div>
+        </div>
+        <div class="stat-card stat-card-purple">
+            <div class="stat-value" id="totalHoursDisplay"><%= (totalMinutos / 60).toFixed(1) %></div>
+            <div class="stat-label">Horas Totales</div>
+        </div>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+        <i class="fas fa-chart-line"></i>
+        <p><strong>Sin datos de estudio</strong></p>
+        <p>Comienza a registrar sesiones de estudio para ver estadísticas</p>
+    </div>
+    <% } %>
+</section>
+
+<!-- Sección 4: Análisis Usuarios-Materias (FULL OUTER JOIN) -->
+<section class="analytics-section">
+    <h2 class="section-title">
+        <i class="fas fa-book"></i>
+        Análisis de Materias y su Contenido
+    </h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        <strong>Consulta SQL:</strong> UNION de materias con contenido vs materias vacías (sin apuntes, tareas ni flashcards)
+    </p>
+    
+    <% if (fullAnalysis && fullAnalysis.length > 0) { %>
+    <div style="overflow-x: auto;">
+        <table class="alerts-table">
+            <thead>
+                <tr>
+                    <th>📚 Materia</th>
+                    <th style="text-align: center;">📝 Apuntes</th>
+                    <th style="text-align: center;">✅ Tareas</th>
+                    <th style="text-align: center;">🃏 Flashcards</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% fullAnalysis.forEach(item => { 
+                    // ✅ Usar las claves REALES que devuelve la query
+                    let badgeClass = 'urgency-baja';
+                    let relationText = '';
+                    let emoji = '';
+                    
+                    if (item.tipo_relacion === 'materia_con_contenido') {
+                        badgeClass = 'urgency-baja';
+                        relationText = 'Con Contenido';
+                        emoji = '✅';
+                    } else if (item.tipo_relacion === 'materia_sin_contenido') {
+                        badgeClass = 'urgency-urgent';
+                        relationText = 'Vacía';
+                        emoji = '⚠️';
+                    }
+                %>
+                <tr>
+                    <td>
+                        <strong>
+                            <span style="font-size: 1.2rem;"><%= item.materia_emoji || '📖' %></span>
+                            <%= item.materia_nombre %>
+                        </strong>
+                        <% if (item.materia_codigo) { %>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem; margin-left: 0.5rem;">
+                            (<%= item.materia_codigo %>)
+                        </span>
+                        <% } %>
+                    </td>
+                    <td style="text-align: center;">
+    <strong style="font-size: 1.1rem; color: var(--primary);">
+        <%= item.total_apuntes || 0 %>
+    </strong>
+</td>
+<td style="text-align: center;">
+    <strong style="font-size: 1.1rem; color: var(--success);">
+        <%= item.total_tareas || 0 %>
+    </strong>
+</td>
+<td style="text-align: center;">
+    <strong style="font-size: 1.1rem; color: var(--warning);">
+        <%= item.total_flashcards || 0 %>
+    </strong>
+</td>
+                    <td>
+                        <span class="urgency-badge <%= badgeClass %>">
+                            <%= emoji %> <%= relationText %>
+                        </span>
+                    </td>
+                </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Resumen -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem;">
+        <%
+            // ✅ Usar las claves REALES
+            const materiasConContenido = fullAnalysis.filter(r => 
+                r.tipo_relacion === 'materia_con_contenido'
+            ).length;
+            
+            const materiasVacias = fullAnalysis.filter(r => 
+                r.tipo_relacion === 'materia_sin_contenido'
+            ).length;
+            
+            const totalApuntes = fullAnalysis.reduce((sum, m) => 
+                sum + (parseInt(m.total_apuntes) || 0), 0
+            );
+            
+            const totalTareas = fullAnalysis.reduce((sum, m) => 
+                sum + (parseInt(m.total_tareas) || 0), 0
+            );
+            
+            const totalFlashcards = fullAnalysis.reduce((sum, m) => 
+                sum + (parseInt(m.total_flashcards) || 0), 0
+            );
+        %>
+        
+        <div class="stat-card stat-card-green">
+    <div class="stat-value">
+        <%= materiasConContenido %>
+    </div>
+    <div class="stat-label">Materias con Contenido</div>
+</div>
+
+<div class="stat-card" style="background: rgba(220, 38, 38, 0.1); border-color: rgba(220, 38, 38, 0.2);">
+    <div class="stat-value" style="color: var(--danger);">
+        <%= materiasVacias %>
+    </div>
+    <div class="stat-label">Materias Vacías</div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-value">
+        <%= totalApuntes %>
+    </div>
+    <div class="stat-label">Total Apuntes</div>
+</div>
+
+<div class="stat-card stat-card-orange">
+    <div class="stat-value">
+        <%= totalFlashcards %>
+    </div>
+    <div class="stat-label">Total Flashcards</div>
+</div>
+    
+    
+    <% } else { %>
+    <div class="empty-state">
+        <i class="fas fa-database"></i>
+        <p><strong>Sin datos</strong></p>
+        <p>No hay materias registradas o todas están inactivas</p>
+    </div>
+    <% } %>
+</section>
+
+<!-- Sección 5: Métricas de Rendimiento -->
+<section class="analytics-section">
+    <h2 class="section-title">
+        <i class="fas fa-tachometer-alt"></i>
+        Métricas de Rendimiento General
+    </h2>
+    
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+    <!-- Alertas Activas - Morado/Azul (#4f5b93) -->
+    <div style="background: #4f5b93; padding: 1.5rem; border-radius: var(--radius-xl); text-align: center; color: white; box-shadow: var(--shadow-md);">
+        <div style="font-size: 2.5rem; font-weight: 700;"><%= alertas ? alertas.length : 0 %></div>
+        <div style="margin-top: 0.5rem; opacity: 0.9;">Alertas Activas</div>
+    </div>
+    
+    <!-- Sesiones Totales - Naranja (#d97706) -->
+    <div style="background: #d97706; padding: 1.5rem; border-radius: var(--radius-xl); text-align: center; color: white; box-shadow: var(--shadow-md);">
+        <div style="font-size: 2.5rem; font-weight: 700;"><%= combinedStats ? combinedStats.length : 0 %></div>
+        <div style="margin-top: 0.5rem; opacity: 0.9;">Sesiones Totales</div>
+    </div>
+    
+    <!-- Relaciones Totales - Morado claro (#8b5cf6) -->
+    <div style="background: #8b5cf6; padding: 1.5rem; border-radius: var(--radius-xl); text-align: center; color: white; box-shadow: var(--shadow-md);">
+        <div style="font-size: 2.5rem; font-weight: 700;"><%= fullAnalysis ? fullAnalysis.length : 0 %></div>
+        <div style="margin-top: 0.5rem; opacity: 0.9;">Relaciones Totales</div>
+    </div>
+    
+    <!-- Horas de Estudio - Verde (#10b981) -->
+    <div style="background: #10b981; padding: 1.5rem; border-radius: var(--radius-xl); text-align: center; color: white; box-shadow: var(--shadow-md);">
+        <div style="font-size: 2.5rem; font-weight: 700;">
+            <%= combinedStats && combinedStats.length > 0 ? ((combinedStats.reduce((sum, s) => sum + (s.duracion_minutos || 0), 0) / 60).toFixed(1)) : 0 %>
+        </div>
+        <div style="margin-top: 0.5rem; opacity: 0.9;">Horas de Estudio</div>
+    </div>
+</div>
+    
+    <!-- Botón para actualizar datos -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <button onclick="window.location.reload()" class="explain-btn">
+            <i class="fas fa-sync-alt"></i> Actualizar Estadísticas
+        </button>
+    </div>
+</section>
+
+        <!-- Sección 3: EXPLAIN de consultas -->
+        <section class="analytics-section">
+            <h2 class="section-title">
+                <i class="fas fa-search"></i>
+                Análisis de Consultas (EXPLAIN)
+            </h2>
+            
+            <div class="explain-buttons">
+               <button class="explain-btn" onclick="showExplain('items-requiring-attention')">
+        ⚠️ Items Requiriendo Atención
+    </button>
+    <button class="explain-btn" onclick="showExplain('combined-study-stats')">
+        📊 Sesiones Combinadas
+    </button>
+    <button class="explain-btn" onclick="showExplain('usuarios-materias-analysis')">
+        👥 Análisis Usuarios-Materias
+    </button>
+            </div>
+            
+            <pre class="explain-result" id="explain-result">Selecciona una consulta para ver su análisis EXPLAIN...</pre>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Nexus Study. Desarrollado para estudiantes universitarios.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Función EXPLAIN
+        async function showExplain(queryType) {
+            const resultElement = document.getElementById('explain-result');
+            resultElement.textContent = 'Cargando análisis...';
+            
+            try {
+                const response = await fetch(`/api/analytics/explain/${queryType}`);
+                const data = await response.json();
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.textContent = 'Error al cargar el análisis: ' + error.message;
+            }
+        }
+
+        // Menú de usuario
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        if (userMenuBtn && userMenuDropdown) {
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenuDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', () => {
+                userMenuDropdown.classList.remove('active');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    userMenuDropdown.classList.remove('active');
+                }
+            });
+        }
+
+    
+
+        // =====================================================
+        // ⏱️ ACTUALIZACIÓN EN TIEMPO REAL DE SESIÓN ACTIVA
+        // =====================================================
+
+        let updateInterval;
+
+
+        // Iniciar actualización cada segundo si hay sesión activa
+        <% if (typeof sesionActiva !== 'undefined' && sesionActiva) { %>
+document.addEventListener('DOMContentLoaded', () => {
+    updateActiveDuration();
+    updateInterval = setInterval(updateActiveDuration, 1000);
+    console.log('⏱️ Actualización en tiempo real iniciada');
+});
+<% } %>
+
+        // Limpiar intervalo al salir
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        });
+    
+// ✅ Interceptar logout para finalizar sesión
+document.querySelector('a[href="/logout"]')?.addEventListener('click', async function(e) {
+    e.preventDefault();
+    
+    // Finalizar sesión de estudio antes de hacer logout
+    if (window.sessionTracker && window.sessionTracker.isActive) {
+        console.log('🚪 Cerrando sesión de estudio antes de logout...');
+        await window.sessionTracker.end();
+    }
+    
+    // Esperar un momento y luego hacer logout
+    setTimeout(() => {
+        window.location.href = '/logout';
+    }, 300);
+});
+</script>
+</body>
+</html>

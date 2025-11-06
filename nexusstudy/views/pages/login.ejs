@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: var(--bg-secondary);
+        }
+
+        .login-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* Panel izquierdo - Información */
+        .login-left {
+            background: linear-gradient(135deg, #4f5b93 0%, #3d4470 100%);
+            color: white;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-left::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+        .login-left::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 50%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            z-index: 1;
+            width: fit-content;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(-3px);
+        }
+
+        .login-brand {
+            z-index: 1;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            color: #4f5b93;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .login-left h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .login-left p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            opacity: 0.95;
+            max-width: 500px;
+        }
+
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .feature-content h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-content p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            margin: 0;
+        }
+
+        /* Panel derecho - Formulario */
+        .login-right {
+            background: white;
+            padding: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-form-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .form-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: var(--radius-lg);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 0.75rem;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #4f5b93;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4f5b93;
+            box-shadow: 0 0 0 3px rgba(79, 91, 147, 0.1);
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .form-checkbox label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #4f5b93, #6b7ab8);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(79, 91, 147, 0.3);
+        }
+
+        .submit-button:hover {
+            background: linear-gradient(135deg, #3d4470, #4f5b93);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 91, 147, 0.4);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-footer a {
+            color: #4f5b93;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+
+            .login-left {
+                display: none;
+            }
+
+            .login-right {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .login-right {
+                padding: 1.5rem;
+            }
+
+            .form-header h2 {
+                font-size: 1.75rem;
+            }
+        }
+
+        .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 1.5rem 0;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .divider span {
+        padding: 0 1rem;
+    }
+
+    .google-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1.5rem;
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .google-button:hover {
+        background: var(--bg-secondary);
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .google-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Panel Izquierdo -->
+        <div class="login-left">
+            <a href="/" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Volver al inicio
+            </a>
+
+            <div class="login-brand">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <span class="brand-name">Nexus Study</span>
+                </div>
+
+                <h1>Organiza tu estudio,<br>alcanza tus metas</h1>
+                <p>La plataforma completa para gestionar tus notas, tareas y materias. Todo lo que necesitas para tener éxito académico en un solo lugar.</p>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-sticky-note"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Notas Organizadas</h3>
+                            <p>Sistema intuitivo de categorías</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-list-check"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Gestión de Tareas</h3>
+                            <p>Nunca pierdas una fecha límite</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Seguimiento de Progreso</h3>
+                            <p>Visualiza tu avance académico</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho - Formulario -->
+        <div class="login-right">
+            <div class="login-form-container">
+                <div class="form-header">
+                    <h2>Bienvenido de nuevo</h2>
+                    <p>Inicia sesión para continuar</p>
+                </div>
+
+                <div class="form-tabs">
+                    <button class="tab-button active" id="loginTab">Iniciar Sesión</button>
+                    <button class="tab-button" id="registerTab">Crear Cuenta</button>
+                </div>
+
+                <!-- ✅ AGREGAR ESTO -->
+<% if (typeof error !== 'undefined' && error) { %>
+    <div style="
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+        color: #dc2626;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    ">
+        <i class="fas fa-exclamation-circle"></i>
+        <%= error %>
+    </div>
+<% } %>
+
+                <!-- Formulario de Login -->
+                <form action="/login" method="POST" id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Correo Electrónico</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="tu@email.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Ingresa tu contraseña"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="remember" name="remember">
+                        <label for="remember">Mantener sesión iniciada</label>
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        Iniciar Sesión
+                    </button>
+                    
+                    <!-- Divider -->
+<div class="divider">
+    <span>O continuar con</span>
+</div>
+
+<!-- Botón de Google -->
+<a href="/auth/google" class="google-button">
+    <svg class="google-icon" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+    </svg>
+    Continuar con Google
+</a>
+
+                    <div class="form-footer">
+                        ¿Olvidaste tu contraseña?
+                    </div>
+                </form>
+
+                <!-- Formulario de Registro (oculto por defecto) -->
+                <form action="/register" method="POST" id="registerForm" style="display: none;">
+    <div class="form-group">
+        <label for="register-nombre">Nombre</label>
+        <input 
+            type="text" 
+            id="register-nombre" 
+            name="nombre" 
+            class="form-input" 
+            placeholder="Juan"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="register-apellido">Apellido</label>
+        <input 
+            type="text" 
+            id="register-apellido" 
+            name="apellido" 
+            class="form-input" 
+            placeholder="Pérez"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="register-email">Correo Electrónico</label>
+        <input 
+            type="email" 
+            id="register-email" 
+            name="email" 
+            class="form-input" 
+            placeholder="tu@email.com"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="register-password">Contraseña</label>
+        <input 
+            type="password" 
+            id="register-password" 
+            name="password" 
+            class="form-input" 
+            placeholder="Mínimo 6 caracteres"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="register-confirmPassword">Confirmar Contraseña</label>
+        <input 
+            type="password" 
+            id="register-confirmPassword" 
+            name="confirmPassword" 
+            class="form-input" 
+            placeholder="Repite tu contraseña"
+            required
+        >
+    </div>
+
+    <button type="submit" class="submit-button">
+        Crear Cuenta
+    </button>
+
+    <!-- ✅ NUEVO: Divider y botón de Google -->
+    <div class="divider">
+        <span>O registrarse con</span>
+    </div>
+
+    <a href="/auth/google" class="google-button">
+        <svg class="google-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Registrarse con Google
+    </a>
+</form>
+
+
+    <script>
+        const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    // Función para cambiar a login
+    function showLoginTab() {
+        loginTab.classList.add('active');
+        registerTab.classList.remove('active');
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        window.location.hash = '';
+    }
+
+    // Función para cambiar a registro
+    function showRegisterTab() {
+        registerTab.classList.add('active');
+        loginTab.classList.remove('active');
+        registerForm.style.display = 'block';
+        loginForm.style.display = 'none';
+        window.location.hash = 'register';
+    }
+
+    // Detectar #register en la URL al cargar
+    if (window.location.hash === '#register') {
+        showRegisterTab();
+    }
+
+    // Event listeners
+    loginTab.addEventListener('click', showLoginTab);
+    registerTab.addEventListener('click', showRegisterTab);
+
+    // Mostrar mensaje de error si existe en la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const errorMsg = urlParams.get('error');
+    if (errorMsg && !document.querySelector('.alert-error')) {
+        const alertDiv = document.createElement('div');
+        alertDiv.style.cssText = `
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        `;
+        alertDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${decodeURIComponent(errorMsg)}`;
+        
+        const formContainer = window.location.hash === '#register' ? registerForm : loginForm;
+        formContainer.insertBefore(alertDiv, formContainer.firstChild);
+    }
+    </script>
+</body>
+</html>

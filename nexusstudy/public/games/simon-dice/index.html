@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simon Dice - Juego de Memoria</title>
+  <link rel="stylesheet" href="/games/simon-dice/styles.css">
+  <link href="https://fonts.googleapis.com/css?family=Press+Start+2P" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+</head>
+ 
+<body>
+  <!-- Panel de Estadísticas -->
+  <div class="stats-panel">
+    <h2 class="stats-title">📊 Estadísticas del Juego</h2>
+    <div class="stats-container">
+      <div class="stat-item">
+        <span class="stat-label">🏆 Record:</span>
+        <span class="stat-value" id="high-score">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🎮 Partidas:</span>
+        <span class="stat-value" id="total-games">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">✅ Ganadas:</span>
+        <span class="stat-value" id="games-won">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🔥 Racha:</span>
+        <span class="stat-value" id="current-streak">0</span>
+      </div>
+    </div>
+    <div class="stats-actions">
+      <button class="reset-stats-btn" id="reset-stats">🔄 Reiniciar Stats</button>
+      <button class="refresh-stats-btn" id="refresh-stats">📊 Actualizar</button>
+    </div>
+    <p class="stats-info">✨ Estadísticas guardadas localmente</p>
+  </div>
+
+  <!-- Título principal -->
+  <h1 id="level-title">Presiona Una Tecla Para Comenzar</h1>
+  
+  <!-- Selector de Dificultad -->
+  <div class="difficulty-panel">
+    <h3>🎯 Nivel de Dificultad</h3>
+    <div class="difficulty-controls">
+      <select id="difficulty-selector" class="difficulty-selector">
+        <option value="easy">🟢 Principiante</option>
+        <option value="normal" selected>🔵 Normal</option>
+        <option value="hard">🟠 Difícil</option>
+        <option value="extreme">🔴 Extremo</option>
+      </select>
+      <div id="difficulty-info" class="difficulty-info">
+        <span style="color: #2196F3; font-weight: bold;">Normal</span><br>
+        <small>Velocidad estándar del juego</small>
+      </div>
+    </div>
+    <div id="timer-display" class="timer-display"></div>
+  </div>
+
+  <!-- Información del nivel actual -->
+  <div class="level-info">
+    <span>Nivel Actual: </span>
+    <span id="current-level" class="level-number">0</span>
+  </div>
+
+  <!-- Contenedor del juego -->
+  <div class="container">
+    <div class="row">
+      <div type="button" id="green" class="btn green"></div>
+      <div type="button" id="red" class="btn red"></div>
+    </div>
+    <div class="row">
+      <div type="button" id="yellow" class="btn yellow"></div>
+      <div type="button" id="blue" class="btn blue"></div>
+    </div>
+  </div>
+
+  <!-- Información adicional del juego -->
+  <div class="game-info">
+    <h3>🎵 Cómo Jugar Simon Dice</h3>
+    <p>• Memoriza la secuencia de colores y sonidos</p>
+    <p>• Presiona cualquier tecla para comenzar</p>
+    <p>• Haz clic en los botones en el orden correcto</p>
+    <p>• Cada nivel añade un nuevo color a la secuencia</p>
+    <p class="record-info">🚀 ¡Desafía tu memoria y establece un récord!</p>
+    <p class="dynamic-info">💡 Elige tu nivel de dificultad antes de comenzar</p>
+    <p class="dynamic-info">⏱️ Ten cuidado con el temporizador en niveles difíciles</p>
+  </div>
+
+  <script src="/games/simon-dice/game.js" charset="utf-8"></script>
+</body>
+</html>

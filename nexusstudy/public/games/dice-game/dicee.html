@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <title>Dicee</title>
+    <link rel="stylesheet" href="/games/dice-game/styles.css">
+    <link href="https://fonts.googleapis.com/css?family=Indie+Flower|Lobster" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Refresh Me</h1>
+        
+        <!-- Botón para refrescar -->
+        <button id="refreshBtn">🎲 Lanzar Dados 🎲</button>
+        
+        <!-- Récord de jugadores -->
+        <div class="scoreboard">
+            <h2>📊 Récord de Victorias</h2>
+            <div class="scores">
+                <div class="player-score">
+                    <p>Jugador 1</p>
+                    <span id="score1">0</span>
+                </div>
+                <div class="player-score">
+                    <p>Jugador 2</p>
+                    <span id="score2">0</span>
+                </div>
+                <div class="player-score">
+                    <p>Empates</p>
+                    <span id="ties">0</span>
+                </div>
+            </div>
+            <button id="resetScore">🔄 Reiniciar Récord</button>
+        </div>
+
+        <div class="dice">
+            <p>Player 1</p>
+            <img class="img1" src="/games/dice-game/images/dice6.png">
+        </div>
+
+        <div class="dice">
+            <p>Player 2</p>
+            <img class="img2" src="/games/dice-game/images/dice6.png">
+        </div>
+    </div>
+
+    <script src="/games/dice-game/script.js" charset="utf-8"></script>
+</body>
+
+<footer>
+    🎲 Diseño de Aplicaciones Web 🎲
+</footer>
+</html>

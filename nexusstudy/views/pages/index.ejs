@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Study - Inicio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#inicio" class="nav-link">Inicio</a></li>
+                    <li><a href="#caracteristicas" class="nav-link">Características</a></li>
+                    <li><a href="#acerca" class="nav-link">Acerca de</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-badge">
+                    <i class="fas fa-sparkles"></i>
+                    Plataforma de estudio inteligente
+                </div>
+                
+                <h1 class="hero-title">Nexus Study</h1>
+                
+                <p class="hero-subtitle">
+                    Organiza tus notas, gestiona tareas y mejora tu rendimiento académico. 
+                    Todo en una plataforma simple y poderosa.
+                </p>
+                
+                <div class="hero-buttons">
+                    <a href="/login" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Comenzar ahora
+                    </a>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="features" id="caracteristicas">
+                <div class="features-header">
+                    <h2 class="features-title">Todo lo que necesitas</h2>
+                    <p class="features-subtitle">
+                        Herramientas diseñadas para estudiantes que buscan excelencia académica
+                    </p>
+                </div>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon notes">
+                            <i class="fas fa-sticky-note"></i>
+                        </div>
+                        <h3 class="feature-title">Notas Organizadas</h3>
+                        <p class="feature-description">
+                            Crea, organiza y busca tus notas de clase con un sistema intuitivo de etiquetas y categorías.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon subjects">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3 class="feature-title">Gestión de Materias</h3>
+                        <p class="feature-description">
+                            Organiza tus materias con códigos de color y mantén un seguimiento claro de tu progreso.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon tasks">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h3 class="feature-title">Planificación de Tareas</h3>
+                        <p class="feature-description">
+                            Nunca pierdas una fecha límite con nuestro sistema de recordatorios y planificación.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon games">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <h3 class="feature-title">Descansos Activos</h3>
+                        <p class="feature-description">
+                            Relájate con juegos educativos entre sesiones de estudio para mantener tu mente fresca.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon study">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3 class="feature-title">Métodos de Estudio</h3>
+                        <p class="feature-description">
+                            Técnicas comprobadas como Flashcards y Pomodoro para maximizar tu aprendizaje.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        
+            
+            <!-- CTA Section -->
+            <section class="cta">
+                <h2 class="cta-title">¿Listo para mejorar tu estudio?</h2>
+                <p class="cta-subtitle">
+                    Únete a miles de estudiantes que ya mejoraron su rendimiento académico con Nexus Study.
+                </p>
+                <a href="/login" class="btn btn-white">
+                    <i class="fas fa-rocket"></i>
+                    Empezar gratis
+                </a>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Nexus Study. Desarrollado para estudiantes universitarios.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Add some subtle entrance animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe feature cards and stats
+            document.querySelectorAll('.feature-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

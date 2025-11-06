@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Técnica Pomodoro - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+<style>
+/* Layout con sidebar igual a flashcards */
+.pomodoro-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 64px);
+    background: var(--bg-secondary);
+}
+
+.pomodoro-sidebar {
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+}
+
+.pomodoro-main {
+    background: var(--bg-primary);
+    padding: 2.5rem;
+}
+
+/* Secciones sidebar con banners de color */
+.sidebar-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 0;
+    overflow: hidden;
+}
+
+.sidebar-section-header {
+    padding: 0.625rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.sidebar-section-header i {
+    font-size: 0.875rem;
+}
+
+/* Colores de banner por sección */
+.sidebar-section:nth-child(1) .sidebar-section-header {
+    background: linear-gradient(135deg, var(--warning), #f59e0b);
+}
+
+.sidebar-section:nth-child(2) .sidebar-section-header {
+    background: linear-gradient(135deg, var(--success), #10b981);
+}
+
+.sidebar-section:nth-child(3) .sidebar-section-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+}
+
+.sidebar-section-content {
+    padding: 1.25rem;
+}
+
+.sidebar-info {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.sidebar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-list li {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    padding-left: 1.25rem;
+    position: relative;
+}
+
+.sidebar-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--success);
+    font-weight: bold;
+}
+
+/* Header principal */
+.pomodoro-header {
+    margin-bottom: 2.5rem;
+}
+
+.pomodoro-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pomodoro-title i {
+    color: var(--warning);
+}
+
+.pomodoro-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    opacity: 0.6;
+}
+
+.stat-card:nth-child(1)::before {
+    background: linear-gradient(90deg, var(--warning), #f59e0b);
+}
+
+.stat-card:nth-child(2)::before {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+
+.stat-card:nth-child(3)::before {
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+.stat-card:nth-child(4)::before {
+    background: linear-gradient(90deg, var(--success), #10b981);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card:hover::before {
+    height: 5px;
+    opacity: 1;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.stat-content p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0.25rem 0 0 0;
+}
+
+/* Timer Card */
+.timer-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 3rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.timer-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--warning), #f59e0b);
+    opacity: 0.6;
+}
+
+.timer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.timer-header h2 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.timer-display {
+    font-size: 5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--warning), #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 2rem 0;
+    font-family: 'Courier New', monospace;
+}
+
+.session-info {
+    background: var(--bg-primary);
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+    text-align: left;
+}
+
+.session-info label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.session-info select,
+.session-info input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    font-family: inherit;
+    background: white;
+}
+
+.session-info select:focus,
+.session-info input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+}
+
+.btn-timer {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
+    font-family: inherit;
+}
+
+.btn-start {
+    background: linear-gradient(135deg, var(--success), #10b981);
+    color: white;
+}
+
+.btn-start:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857, var(--success));
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-pause {
+    background: linear-gradient(135deg, var(--warning), #f59e0b);
+    color: white;
+}
+
+.btn-pause:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ea580c, var(--warning));
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-reset {
+    background: linear-gradient(135deg, var(--danger), #ef4444);
+    color: white;
+}
+
+.btn-reset:hover {
+    background: linear-gradient(135deg, #b91c1c, var(--danger));
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-timer:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.interruption-btn {
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-primary);
+    color: var(--danger);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    margin-top: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+}
+
+.interruption-btn:hover:not(:disabled) {
+    background: var(--bg-secondary);
+}
+
+.interruption-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.interruption-count {
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.pomodoro-counter {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.pomodoro-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg-primary);
+    border: 2px solid var(--border);
+    transition: all 0.3s ease;
+}
+
+.pomodoro-dot.completed {
+    background: linear-gradient(135deg, var(--warning), #f59e0b);
+    border-color: var(--warning);
+    box-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
+    animation: pulse 0.6s ease;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+/* History Card */
+.history-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.history-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    opacity: 0.6;
+}
+
+.history-card h3 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.history-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 1rem;
+    background: var(--bg-primary);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--warning);
+    transition: all 0.2s ease;
+}
+
+.history-item:hover {
+    transform: translateX(4px);
+    box-shadow: var(--shadow-sm);
+}
+
+.history-item .date {
+    color: var(--text-light);
+    font-size: 0.8125rem;
+    margin-bottom: 0.5rem;
+}
+
+.history-item .details {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.9375rem;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .pomodoro-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .pomodoro-sidebar {
+        display: none;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .timer-display {
+        font-size: 4rem;
+    }
+}
+
+.toast-notification {
+    position: fixed;
+    top: 280px;
+    right: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    padding: 1.5rem;
+    min-width: 350px;
+    max-width: 400px;
+    z-index: 10000;
+    animation: slideIn 0.3s ease-out, slideOut 0.3s ease-in 4.7s;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-left: 4px solid var(--warning);
+}
+
+.toast-notification.success {
+    border-left-color: var(--success);
+}
+
+.toast-notification.break {
+    border-left-color: #10b981;
+}
+
+.toast-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.toast-content {
+    flex: 1;
+}
+
+.toast-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+}
+
+.toast-message {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.toast-close:hover {
+    color: var(--text-primary);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
+</style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Inicio</a></li>
+                    <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="/notes" class="nav-link">Apuntes</a></li>
+                    <li><a href="/subjects" class="nav-link">Materias</a></li>
+                    <li><a href="/tasks" class="nav-link">Tareas</a></li>
+                    <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                    <li><a href="/games" class="nav-link">Juegos</a></li>
+                    <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                </ul>
+            </nav>
+            <% if (user) { %>
+            <div class="user-menu-container">
+                <button class="user-menu-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                    <div class="user-menu-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                            <div class="user-details">
+                                <p class="user-name"><%= user.email %></p>
+                                <p class="user-role">Estudiante</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a href="/logout" class="user-menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </header>
+    <div id="toastContainer"></div>
+    <div class="pomodoro-layout">
+        
+        <aside class="pomodoro-sidebar">
+    <!-- Sección 1: Técnica Pomodoro -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-header">
+            🍅 TÉCNICA POMODORO
+        </div>
+        <div class="sidebar-section-content">
+            <p class="sidebar-info">
+                Trabaja 25 minutos concentrado, descansa 5 minutos. Después de 4 pomodoros, toma un descanso largo de 15-30 minutos.
+            </p>
+        </div>
+    </div>
+
+    <!-- Sección 2: Consejos -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-header">
+            💡 CONSEJOS
+        </div>
+        <div class="sidebar-section-content">
+            <ul class="sidebar-list">
+                <li>Elimina distracciones</li>
+                <li>Usa el descanso para moverte</li>
+                <li>No revises el celular</li>
+                <li>Registra interrupciones</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sección 3: Meta Diaria -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-header">
+            🎯 META DIARIA
+        </div>
+        <div class="sidebar-section-content">
+            <p class="sidebar-info">
+                Intenta completar <strong>8 pomodoros</strong> al día para un estudio efectivo y productivo. ¡Tú puedes!
+            </p>
+        </div>
+    </div>
+</aside>
+
+        <main class="pomodoro-main">
+            <div class="pomodoro-header">
+                <h1 class="pomodoro-title">
+                    <i class="fas fa-clock"></i>
+                    Técnica Pomodoro
+                </h1>
+                <p class="pomodoro-subtitle">Gestiona tu tiempo de estudio eficientemente</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🍅</div>
+                    <div class="stat-content">
+                        <h3 id="todayPomodoros">0/8</h3>
+                        <p>Pomodoros Hoy</p>
+                        <div style="width: 100%; background: var(--border); border-radius: 4px; height: 6px; margin-top: 8px;">
+                            <div id="progressBar" style="width: 0%; background: var(--warning); border-radius: 4px; height: 6px; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-content">
+                        <h3 id="todayTime">0h</h3>
+                        <p>Tiempo Total</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-content">
+                        <h3 id="currentStreak">0</h3>
+                        <p>Racha Actual</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-content">
+                        <h3 id="bestStreak">0</h3>
+                        <p>Mejor Racha</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Card -->
+            <div class="timer-card">
+                <div class="timer-header">
+                    <span style="font-size: 2.5rem;">🍅</span>
+                    <h2>TÉCNICA POMODORO</h2>
+                </div>
+
+                <div class="timer-display" id="timer">25:00</div>
+
+                <div class="session-info">
+                    <label for="materia"><i class="fas fa-book"></i> Estudiando:</label>
+                    <select id="materia">
+                        <option value="">Selecciona una materia</option>
+                        <% if (materias && materias.length > 0) { %>
+                            <% materias.forEach(materia => { %>
+                                <option value="<%= materia.id %>"><%= materia.nombre %></option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+
+                    <label for="tareaSelect"><i class="fas fa-tasks"></i> Tarea vinculada (opcional):</label>
+                    <select id="tareaSelect">
+                        <option value="">Sin tarea vinculada</option>
+                        <% if (tareas && tareas.length > 0) { %>
+                            <% tareas.forEach(tarea => { %>
+                                <option value="<%= tarea.id %>">
+                                    <%= tarea.titulo %> 
+                                    <% if (tarea.materia_nombre) { %>
+                                        - <%= tarea.materia_nombre %>
+                                    <% } %>
+                                </option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+
+                    <label for="notasTarea"><i class="fas fa-pencil-alt"></i> Notas adicionales:</label>
+                    <input type="text" id="notasTarea" placeholder="Ej: Resolver ejercicios 1-10">
+                </div>
+
+                <div class="controls">
+                    <button class="btn-timer btn-start" id="startBtn" onclick="startPomodoro()">
+                        <i class="fas fa-play"></i> Iniciar
+                    </button>
+                    <button class="btn-timer btn-pause" id="pauseBtn" onclick="pauseAndAddInterruption()" disabled>
+                    <i class="fas fa-exclamation-triangle"></i> Interrupción
+                    </button>
+                    <button class="btn-timer btn-reset" id="resetBtn" onclick="resetPomodoro()">
+                        <i class="fas fa-redo"></i> Reiniciar
+                    </button>
+                </div>
+                <div class="interruption-count" id="interruptCount">Interrupciones: 0</div>
+
+                <div class="pomodoro-counter" id="pomodoroCounter"></div>
+            </div>
+
+             <!-- Weekly Stats Card -->
+            <div class="history-card" style="margin-bottom: 2rem;">
+                <h3><i class="fas fa-chart-bar"></i> Esta Semana</h3>
+                <div style="padding: 1.5rem;">
+                    <div id="weeklyChart" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <!-- Se llenará con JavaScript -->
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.875rem;">
+                        <span>Total: <strong id="weeklyTotal" style="color: var(--text-primary);">0 pomodoros</strong></span>
+                        <span><strong id="weeklyHours" style="color: var(--text-primary);">0h</strong></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- History Card -->
+            <div class="history-card">
+                <h3><i class="fas fa-history"></i> Hoy</h3>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <p>No hay sesiones registradas hoy</p>
+                    </div>
+                </div>
+            </div>
+
+<!-- Pomodoro Summary Card -->
+<div class="history-card" style="margin-top: 2rem;">
+    <h3><i class="fas fa-chart-pie"></i> Resumen por Materia</h3>
+    <div style="padding: 1.5rem;">
+        <div id="pomodoroSummaryList" style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Se llenará con JavaScript -->
+        </div>
+    </div>
+</div>
+        </main>
+    </div>
+
+    <script>
+        // Menú de usuario
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenuDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!userMenuBtn.contains(e.target) && !userMenuDropdown.contains(e.target)) {
+                    userMenuDropdown.classList.remove('active');
+                }
+            });
+        }
+
+        // Pomodoro Timer
+        let timer;
+        let timeLeft = 25 * 60;
+        let isRunning = false;
+        let pomodorosCompleted = 0;
+        let interruptions = 0;
+        let currentSessionData = null;
+        let isBreak = false;
+
+        function initPomodoroCounter() {
+            const counter = document.getElementById('pomodoroCounter');
+            counter.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'pomodoro-dot';
+                dot.id = `dot-${i}`;
+                counter.appendChild(dot);
+            }
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+
+        // NUEVA FUNCIÓN - Mostrar notificación
+        function showNotification(title, message, type = 'default') {
+            const container = document.getElementById('toastContainer');
+            
+            // Crear elemento de notificación
+            const toast = document.createElement('div');
+            toast.className = `toast-notification ${type}`;
+            
+            // Determinar icono según tipo
+            let icon = '🍅';
+            if (type === 'success') icon = '🎉';
+            if (type === 'break') icon = '⏸️';
+            if (type === 'finish') icon = '✅';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-content">
+                    <h4 class="toast-title">${title}</h4>
+                    <p class="toast-message">${message}</p>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto-remover después de 5 segundos
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        async function startPomodoro() {
+    if (isRunning) return;
+    
+    isRunning = true;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('pauseBtn').disabled = false;
+    
+   // Solo habilitar interrupciones si NO es descanso
+    if (!isBreak) {
+        const materiaId = document.getElementById('materia').value;
+        const tareaId = document.getElementById('tareaSelect').value;    // ✅ CAMBIO: ID de la tarea
+        const notas = document.getElementById('notasTarea').value;        // ✅ CAMBIO: Notas adicionales
+
+        // ✅ Guarda en memoria del navegador
+        currentSessionData = {
+            materiaId: materiaId || null,
+            tareaId: tareaId || null,      // ✅ NUEVO: ID de tarea (FK)
+            notas: notas || null,          // ✅ NUEVO: Notas adicionales
+            startTime: new Date()
+        };
+        
+        // Notificación de inicio
+         showNotification('Pomodoro iniciado', '25 minutos de concentración. ¡Tú puedes!', 'default');
+    }
+
+    timer = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+            if (isBreak) {
+                finishBreak(); // Si es descanso, terminar descanso
+            } else {
+                completePomodoro(); // Si es trabajo, completar pomodoro
+            }
+        }
+    }, 1000);
+}
+        function pausePomodoro() {
+    isRunning = false;
+    clearInterval(timer);
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('pauseBtn').disabled = true;
+    
+}
+
+        // Pausa Y cuenta interrupción
+function pauseAndAddInterruption() {
+    // Primero pausar
+    pausePomodoro();
+    
+    // Luego contar interrupción (solo si NO es descanso)
+    if (!isBreak) {
+        interruptions++;
+        document.getElementById('interruptCount').textContent = `Interrupciones: ${interruptions}`;
+    }
+}
+
+        function resetPomodoro() {
+    pausePomodoro();
+    
+    // Si está en descanso, salir del modo descanso
+    if (isBreak) {
+        isBreak = false;
+        document.getElementById('materia').disabled = false;
+        document.getElementById('tareaSelect').disabled = false;  
+        document.getElementById('notasTarea').disabled = false;    
+
+        const timerHeader = document.querySelector('.timer-header h2');
+        if (timerHeader) {
+            timerHeader.textContent = 'TÉCNICA POMODORO';
+            timerHeader.style.color = '';
+        }
+    }
+    
+    timeLeft = 25 * 60;
+    updateDisplay();
+    interruptions = 0;
+    currentSessionData = null;
+    document.getElementById('interruptCount').textContent = `Interrupciones: ${interruptions}`;
+}
+
+// NUEVA FUNCIÓN - Iniciar descanso de 5 minutos
+        function startBreak() {
+            isBreak = true;
+            timeLeft = 5 * 60;
+            updateDisplay();
+            
+            // Deshabilitar selector de materia y tarea durante descanso
+            document.getElementById('materia').disabled = true;
+            document.getElementById('tareaSelect').disabled = true;
+            document.getElementById('notasTarea').disabled = true;
+            
+            // Cambiar texto del header del timer
+            const timerHeader = document.querySelector('.timer-header h2');
+            if (timerHeader) {
+                timerHeader.textContent = 'DESCANSO';
+                timerHeader.style.color = '#10b981'; // Verde para descanso
+            }
+            
+            // Iniciar timer automáticamente
+            isRunning = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;   
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                
+                if (timeLeft <= 0) {
+                    finishBreak();
+                }
+            }, 1000);
+            
+            // Notificación
+            showNotification('Descanso iniciado', 'Relájate por 5 minutos. ¡Te lo ganaste!', 'break');
+        }
+
+        // NUEVA FUNCIÓN - Terminar descanso
+        function finishBreak() {
+            pausePomodoro();
+            isBreak = false;
+            
+            // Restaurar selector de materia y tarea
+            document.getElementById('materia').disabled = false;
+            document.getElementById('tareaSelect').disabled = false;
+            document.getElementById('notasTarea').disabled = false;
+            
+            // Restaurar texto del header
+            const timerHeader = document.querySelector('.timer-header h2');
+            if (timerHeader) {
+                timerHeader.textContent = 'TÉCNICA POMODORO';
+                timerHeader.style.color = ''; // Restaurar color original
+            }
+            
+            // Resetear timer a 25 minutos
+            timeLeft = 25 * 60;
+            updateDisplay();
+            
+            // Notificación
+            showNotification('Descanso terminado', '¿Listo para otro Pomodoro?', 'finish');
+            
+        }
+
+        async function completePomodoro() {
+    pausePomodoro();
+    pomodorosCompleted++;
+    
+    const dot = document.getElementById(`dot-${pomodorosCompleted - 1}`);
+    if (dot) dot.classList.add('completed');
+
+    // ✅ CREA la sesión YA completada
+    if (currentSessionData) {
+        try {
+            await fetch('/api/pomodoro/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    materiaId: currentSessionData.materiaId,
+                    tareaId: currentSessionData.tareaId,      // ✅ CAMBIO: ID de tarea (FK)
+                    notas: currentSessionData.notas,          // ✅ CAMBIO: Notas adicionales
+                    interruptions: interruptions,
+                    duracionMinutos: 25
+                })
+            });
+        } catch (error) {
+            console.error('Error al guardar sesión:', error);
+        }
+    }
+
+    // Notificación de pomodoro completado
+     showNotification('¡Pomodoro completado!', 'Toma un descanso de 5 minutos', 'success');
+    
+    // Recargar estadísticas e historial
+    loadStats();
+    loadHistory();
+    
+    // Limpiar datos de sesión
+    interruptions = 0;
+    currentSessionData = null;
+    document.getElementById('interruptCount').textContent = `Interrupciones: ${interruptions}`;
+    
+    // Preguntar si quiere iniciar descanso (SIN usar confirm del navegador)
+    const wantsBreak = true; // Siempre iniciar descanso automáticamente
+
+    
+    if (wantsBreak) {
+        startBreak(); // Iniciar descanso automáticamente
+    } else {
+        // Si no quiere descanso, resetear a 25 minutos
+        timeLeft = 25 * 60;
+        updateDisplay();
+    }
+}
+
+
+          async function loadStats() {
+            try {
+                const response = await fetch('/api/pomodoro/stats');
+                const stats = await response.json();
+                
+                const todayCount = stats.todayPomodoros || 0;
+                const goal = 8;
+                const percentage = (todayCount / goal) * 100;
+                
+                document.getElementById('todayPomodoros').textContent = `${todayCount}/${goal}`;
+                document.getElementById('progressBar').style.width = `${percentage}%`;
+                document.getElementById('todayTime').textContent = `${stats.todayHours || 0}h`;
+                document.getElementById('currentStreak').textContent = stats.currentStreak || 0;
+                document.getElementById('bestStreak').textContent = stats.bestStreak || 0;
+                
+                // Actualizar círculos visuales según los pomodoros completados hoy
+                pomodorosCompleted = todayCount;
+                for (let i = 0; i < todayCount && i < 8; i++) {
+                    const dot = document.getElementById(`dot-${i}`);
+                    if (dot) {
+                        dot.classList.add('completed');
+                    }
+                }
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/pomodoro/history');
+                const sessions = await response.json();
+                
+                const historyList = document.getElementById('historyList');
+                
+                if (sessions.length === 0) {
+                    historyList.innerHTML = '<div class="empty-state"><p>No hay sesiones registradas hoy</p></div>';
+                    return;
+                }
+
+                historyList.innerHTML = sessions.map(session => `
+                    <div class="history-item">
+                        <div class="date">${new Date(session.fecha_inicio).toLocaleString('es-ES')}</div>
+                        <div class="details">
+                            <strong>${session.materia_nombre || 'Sin materia'}</strong> - 
+                            ${session.duracion_minutos} min
+                            ${session.interrupciones > 0 ? `- ⚠️ ${session.interrupciones} interrupciones` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error al cargar historial:', error);
+            }
+        }
+
+        async function loadWeeklyStats() {
+            try {
+                const response = await fetch('/api/pomodoro/weekly');
+                const data = await response.json();
+                
+                const weeklyChart = document.getElementById('weeklyChart');
+                const days = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+                
+                weeklyChart.innerHTML = data.days.map((day, index) => {
+                    const percentage = day.count > 0 ? Math.min((day.count / 8) * 100, 100) : 0;
+                    const isToday = day.isToday;
+                    
+                    return `
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span style="width: 20px; font-weight: 600; color: var(--text-secondary);">${days[index]}</span>
+                            <div style="flex: 1; display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="flex: 1; background: var(--border); border-radius: 4px; height: 24px; position: relative; overflow: hidden;">
+                                    <div style="width: ${percentage}%; background: ${day.count === 0 ? 'transparent' : 'linear-gradient(90deg, var(--warning), #f59e0b)'}; height: 100%; border-radius: 4px; transition: width 0.3s;"></div>
+                                </div>
+                                <span style="min-width: 60px; font-weight: 600; color: var(--text-primary); font-size: 0.875rem;">
+                                    ${day.count} 🍅
+                                    ${isToday ? '<span style="color: var(--warning);"> ← Hoy</span>' : ''}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('weeklyTotal').textContent = `${data.total} pomodoros`;
+                document.getElementById('weeklyHours').textContent = `${data.hours}h`;
+            } catch (error) {
+                console.error('Error al cargar estadísticas semanales:', error);
+            }
+        }
+
+        async function loadPomodoroSummary() {
+    try {
+        const response = await fetch('/api/vistas/pomodoro-resumen');
+        const result = await response.json();
+        
+        const summaryList = document.getElementById('pomodoroSummaryList');
+        
+        if (!result.success || result.data.length === 0) {
+            summaryList.innerHTML = '<div class="empty-state"><p>No hay datos de Pomodoro por materia</p></div>';
+            return;
+        }
+        
+        summaryList.innerHTML = result.data.map(materia => {
+            const completitudColor = materia.tasa_completitud >= 80 ? 'var(--success)' : 
+                                   materia.tasa_completitud >= 50 ? 'var(--warning)' : 
+                                   'var(--danger)';
+            
+            const interrupcionesPromedio = parseFloat(materia.interrupciones_promedio || 0).toFixed(1);
+            
+            return `
+                <div style="background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 1.25rem; border-left: 4px solid ${completitudColor};">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="font-size: 1.5rem;">${materia.emoji || '📚'}</span>
+                            <div>
+                                <h4 style="margin: 0; color: var(--text-primary); font-size: 1rem;">${materia.materia || 'Sin materia'}</h4>
+                                <p style="margin: 0.25rem 0 0 0; color: var(--text-secondary); font-size: 0.8125rem;">
+                                    ${materia.total_pomodoros} pomodoro${materia.total_pomodoros !== 1 ? 's' : ''} total
+                                </p>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 1.25rem; font-weight: 700; color: ${completitudColor};">
+                                ${Math.round(materia.tasa_completitud)}%
+                            </span>
+                            <p style="margin: 0.25rem 0 0 0; color: var(--text-secondary); font-size: 0.75rem;">
+                                completitud
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1rem;">
+                        <div style="text-align: center; padding: 0.75rem; background: var(--bg-primary); border-radius: var(--radius-md);">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">
+                                ${materia.pomodoros_completados}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                Completados
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 0.75rem; background: var(--bg-primary); border-radius: var(--radius-md);">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">
+                                ${materia.total_interrupciones}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                Interrupciones
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 0.75rem; background: var(--bg-primary); border-radius: var(--radius-md);">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">
+                                ${interrupcionesPromedio}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                Promedio Int.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Desglose de tipos -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--text-secondary);">
+                        <span>🍅 Trabajo: <strong style="color: var(--text-primary);">${materia.sesiones_trabajo}</strong></span>
+                        <span>☕ Corto: <strong style="color: var(--text-primary);">${materia.sesiones_descanso_corto}</strong></span>
+                        <span>🌴 Largo: <strong style="color: var(--text-primary);">${materia.sesiones_descanso_largo}</strong></span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('Error al cargar resumen de Pomodoro:', error);
+        document.getElementById('pomodoroSummaryList').innerHTML = 
+            '<div class="empty-state"><p>Error al cargar datos</p></div>';
+    }
+}
+
+        // Inicializar
+        initPomodoroCounter();
+        loadStats();
+        loadWeeklyStats();
+        loadHistory();
+        updateDisplay();
+        loadPomodoroSummary();
+        
+    </script>
+    <script src="/js/session-tracker.js"></script>
+</body>
+</html>

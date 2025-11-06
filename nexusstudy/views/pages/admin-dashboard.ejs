@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .admin-header {
+            margin-bottom: 2rem;
+        }
+        
+        .admin-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .stat-icon.users { background: linear-gradient(135deg, #4f5b93, #6b7ab8); }
+        .stat-icon.active { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-icon.inactive { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        
+        .users-table {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .user-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .user-status.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .user-status.inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+        
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-toggle {
+            background: #6b7280;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/admin/dashboard" class="nav-link active">Panel Admin</a></li>
+                </ul>
+            </nav>
+            <div class="user-menu-container">
+                <button class="user-menu-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.email ? user.email.charAt(0).toUpperCase() : 'A' %>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                    <div class="user-menu-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <%= user.email ? user.email.charAt(0).toUpperCase() : 'A' %>
+                            </div>
+                            <div class="user-details">
+                                <p class="user-name"><%= user.email %></p>
+                                <p class="user-role">Administrador</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a href="/logout" class="user-menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="admin-title">
+                <i class="fas fa-users-cog"></i>
+                Panel de Administración
+            </h1>
+            <p style="color: var(--text-secondary);">Gestión de usuarios estudiantes</p>
+        </div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-icon users">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 2rem; font-weight: 700; margin: 0;"><%= stats.total %></h3>
+                    <p style="color: var(--text-secondary); margin: 0;">Total Usuarios</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon active">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 2rem; font-weight: 700; margin: 0;"><%= stats.activos %></h3>
+                    <p style="color: var(--text-secondary); margin: 0;">Usuarios Activos</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon inactive">
+                    <i class="fas fa-user-times"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 2rem; font-weight: 700; margin: 0;"><%= stats.inactivos %></h3>
+                    <p style="color: var(--text-secondary); margin: 0;">Usuarios Inactivos</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="users-table">
+            <div class="table-header">
+                <h2 style="margin: 0; font-size: 1.25rem;">Lista de Estudiantes</h2>
+                <button class="btn btn-primary" onclick="window.location.reload()">
+                    <i class="fas fa-sync"></i> Actualizar
+                </button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Fecha Registro</th>
+                        <th>Último Acceso</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% users.forEach(user => { %>
+                    <tr>
+                        <td>#<%= user.id %></td>
+                        <td><%= user.nombre %> <%= user.apellido %></td>
+                        <td><%= user.email %></td>
+                        <td><%= new Date(user.fecha_registro).toLocaleDateString('es-ES') %></td>
+                        <td><%= user.ultimo_acceso ? new Date(user.ultimo_acceso).toLocaleDateString('es-ES') : 'Nunca' %></td>
+                        <td>
+                            <span class="user-status <%= user.activo ? 'active' : 'inactive' %>">
+                                <%= user.activo ? 'Activo' : 'Inactivo' %>
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn btn-toggle" onclick="toggleUserStatus(<%= user.id %>, <%= user.activo %>)">
+                                <i class="fas fa-<%= user.activo ? 'ban' : 'check' %>"></i>
+                            </button>
+                            <button class="action-btn btn-delete" onclick="deleteUser(<%= user.id %>)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Menú de usuario
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        userMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userMenuDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            userMenuDropdown.classList.remove('active');
+        });
+
+        // Funciones CRUD
+        async function toggleUserStatus(userId, currentStatus) {
+            if (confirm(`¿Deseas ${currentStatus ? 'desactivar' : 'activar'} este usuario?`)) {
+                try {
+                    const response = await fetch(`/api/admin/users/${userId}/toggle`, {
+                        method: 'PATCH'
+                    });
+                    if (response.ok) {
+                        location.reload();
+                    }
+                } catch (error) {
+                    alert('Error al cambiar estado del usuario');
+                }
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (confirm('¿Estás seguro de eliminar este usuario? Esta acción no se puede deshacer.')) {
+                try {
+                    const response = await fetch(`/api/admin/users/${userId}`, {
+                        method: 'DELETE'
+                    });
+                    if (response.ok) {
+                        location.reload();
+                    }
+                } catch (error) {
+                    alert('Error al eliminar usuario');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

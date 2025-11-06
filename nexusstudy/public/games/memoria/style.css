@@ -1,0 +1,95 @@
+/* Estilos base para el juego de memoria */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  padding: 20px;
+  color: #333;
+}
+
+h1 {
+  color: #fff;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+#attempts {
+  font-size: 1.3rem;
+  color: #fff;
+  margin: 15px 0;
+  font-weight: bold;
+}
+
+#message {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ffdd57;
+  margin: 15px 0;
+  min-height: 28px;
+}
+
+#game-board {
+  display: grid;
+  grid-template-columns: repeat(4, 100px);
+  grid-gap: 12px;
+  justify-content: center;
+  margin: 20px auto;
+  padding: 10px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(5px);
+}
+
+.card {
+  height: 100px;
+  background: #ffffff;
+  border: 3px solid #5c5c5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.2s, background 0.3s;
+}
+
+.card:hover {
+  transform: scale(1.05);
+}
+
+.card.flipped {
+  background: #f0f8ff;
+  border-color: #4a90e2;
+}
+
+.card.matched {
+  background: #d4f8d4;
+  border-color: #2ecc71;
+  cursor: default;
+  transform: scale(1);
+}
+
+button#restart {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+
+button#restart:hover {
+  background: #ff5252;
+}
+
+/* Animación sutil al voltear */
+@keyframes flipIn {
+  from { transform: rotateY(90deg); }
+  to { transform: rotateY(0deg); }
+}
+
+.card.flipped {
+  animation: flipIn 0.3s ease-out;
+}

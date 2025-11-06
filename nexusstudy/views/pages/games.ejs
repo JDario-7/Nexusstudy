@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        /* Estilos específicos para la página de juegos */
+        .games-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .games-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .games-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .games-header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-card-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #4f5b93 0%, #6b7ab8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+        }
+
+        .game-card.dicee .game-card-image {
+            background: linear-gradient(135deg, #4f5b93 0%, #6b7ab8 100%);
+        }
+
+        .game-card.drumkit .game-card-image {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        }
+
+        .game-card.simondice .game-card-image {
+        background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+        }
+
+        .game-card.memoria .game-card-image {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        }
+
+        .game-card-content {
+            padding: 25px;
+        }
+
+        .game-card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .game-card-description {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .game-card-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .feature-tag {
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .game-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #4f5b93 0%, #6b7ab8 100%);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(79, 91, 147, 0.4);
+        }
+
+        /* Botón Dicee - Azul */
+.game-card.dicee .play-btn {
+    background: linear-gradient(135deg, #4f5b93 0%, #6b7ab8 100%);
+    box-shadow: 0 5px 15px rgba(79, 91, 147, 0.4);
+}
+
+.game-card.dicee .play-btn:hover {
+    background: linear-gradient(135deg, #3d4470 0%, #4f5b93 100%);
+    box-shadow: 0 5px 15px rgba(79, 91, 147, 0.6);
+}
+
+/* Botón Drum Kit - Verde */
+.game-card.drumkit .play-btn {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    box-shadow: 0 5px 15px rgba(5, 150, 105, 0.4);
+}
+
+.game-card.drumkit .play-btn:hover {
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+    box-shadow: 0 5px 15px rgba(5, 150, 105, 0.6);
+}
+
+/* Botón Simon Dice - Naranja */
+.game-card.simondice .play-btn {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    box-shadow: 0 5px 15px rgba(217, 119, 6, 0.4);
+}
+
+.game-card.simondice .play-btn:hover {
+    background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+    box-shadow: 0 5px 15px rgba(217, 119, 6, 0.6);
+}
+
+/* Botón Memoria - Rojo */
+.game-card.memoria .play-btn {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.4);
+}
+
+.game-card.memoria .play-btn:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.6);
+}
+
+        .game-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .game-stats i {
+            margin-right: 5px;
+        }
+
+        /* Modal Styles */
+        .game-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .game-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: #f0f0f0;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            background: #e0e0e0;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .modal-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .games-header h1 {
+                font-size: 2rem;
+            }
+
+            .modal-content {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .game-card-image {
+                height: 200px;
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Inicio</a></li>
+                    <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="/notes" class="nav-link">Apuntes</a></li>
+                    <li><a href="/subjects" class="nav-link">Materias</a></li>
+                    <li><a href="/tasks" class="nav-link">Tareas</a></li>
+                    <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                    <li><a href="/games" class="nav-link active">Juegos</a></li>
+                    <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                </ul>
+            </nav>
+            <% if (user) { %>
+            <div class="user-menu-container">
+                <button class="user-menu-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                    <div class="user-menu-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                            <div class="user-details">
+                                <p class="user-name"><%= user.email %></p>
+                                <p class="user-role">Estudiante</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a href="/logout" class="user-menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </header>
+
+    <div class="games-container">
+        <div class="games-header">
+            <h1>🎮 Juegos Educativos</h1>
+            <p>Relájate y diviértete con estos juegos desarrollados durante el curso</p>
+        </div>
+
+        <div class="games-grid">
+            <!-- Card 1: Dicee Game -->
+            <div class="game-card dicee" onclick="openGameModal('dicee')">
+                <div class="game-card-image">
+                    🎲
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">Dicee - Juego de Dados</h3>
+                    <p class="game-card-description">
+                        Lanza los dados y compite contra otro jugador. El juego mantiene un récord de victorias y permite reiniciar las estadísticas.
+                    </p>
+                    <div class="game-card-features">
+                        <span class="feature-tag"><i class="fas fa-dice"></i> 2 Jugadores</span>
+                        <span class="feature-tag"><i class="fas fa-trophy"></i> Récord</span>
+                        <span class="feature-tag"><i class="fas fa-redo"></i> Reiniciable</span>
+                    </div>
+                    <div class="game-card-footer">
+                        <button class="play-btn">
+                            <i class="fas fa-play"></i>
+                            Jugar Ahora
+                        </button>
+                        <div class="game-stats">
+                            <span><i class="fas fa-gamepad"></i> Casual</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Drum Kit -->
+            <div class="game-card drumkit" onclick="openGameModal('drumkit')">
+                <div class="game-card-image">
+                    🥁
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">Drum Kit - Batería Virtual</h3>
+                    <p class="game-card-description">
+                        Crea música con esta batería virtual. Incluye modo grabación, modo desafío y la posibilidad de guardar tus sets.
+                    </p>
+                    <div class="game-card-features">
+                        <span class="feature-tag"><i class="fas fa-music"></i> 7 Sonidos</span>
+                        <span class="feature-tag"><i class="fas fa-record-vinyl"></i> Grabación</span>
+                        <span class="feature-tag"><i class="fas fa-star"></i> Modo Desafío</span>
+                    </div>
+                    <div class="game-card-footer">
+                        <button class="play-btn">
+                            <i class="fas fa-play"></i>
+                            Jugar Ahora
+                        </button>
+                        <div class="game-stats">
+                            <span><i class="fas fa-gamepad"></i> Musical</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Simon Dice -->
+<div class="game-card simondice" onclick="openGameModal('simondice')">
+    <div class="game-card-image">
+        🎮
+    </div>
+    <div class="game-card-content">
+        <h3 class="game-card-title">Simon Dice - Memoria</h3>
+        <p class="game-card-description">
+            Clásico juego de memoria con niveles de dificultad, temporizador y sistema de récords.
+        </p>
+        <div class="game-card-features">
+            <span class="feature-tag"><i class="fas fa-brain"></i> Memoria</span>
+            <span class="feature-tag"><i class="fas fa-trophy"></i> Récords</span>
+            <span class="feature-tag"><i class="fas fa-clock"></i> Cronómetro</span>
+        </div>
+        <div class="game-card-footer">
+            <button class="play-btn">
+                <i class="fas fa-play"></i>
+                Jugar Ahora
+            </button>
+            <div class="game-stats">
+                <span><i class="fas fa-gamepad"></i> Memoria</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 4: Juego de Memoria -->
+<div class="game-card memoria" onclick="openGameModal('memoria')">
+    <div class="game-card-image" style="background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);">
+        🧠
+    </div>
+    <div class="game-card-content">
+        <h3 class="game-card-title">Juego de Memoria</h3>
+        <p class="game-card-description">
+            Encuentra los 8 pares de emojis iguales. Ejercita tu memoria y concentración con este clásico juego.
+        </p>
+        <div class="game-card-features">
+            <span class="feature-tag"><i class="fas fa-brain"></i> 8 Pares</span>
+            <span class="feature-tag"><i class="fas fa-clock"></i> Cronómetro</span>
+            <span class="feature-tag"><i class="fas fa-redo"></i> Reiniciable</span>
+        </div>
+        <div class="game-card-footer">
+            <button class="play-btn">
+                <i class="fas fa-play"></i>
+                Jugar Ahora
+            </button>
+            <div class="game-stats">
+                <span><i class="fas fa-gamepad"></i> Memoria</span>
+            </div>
+        </div>
+    </div>
+</div>
+            <!-- Placeholder para más juegos -->
+            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
+                <div class="game-card-image" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                    🎯
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">Próximamente...</h3>
+                    <p class="game-card-description">
+                        Más juegos educativos en desarrollo. ¡Mantente atento!
+                    </p>
+                    <div class="game-card-footer">
+                        <button class="play-btn" style="opacity: 0.5; cursor: not-allowed;" disabled>
+                            <i class="fas fa-lock"></i>
+                            Próximamente
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Dicee -->
+    <div class="game-modal" id="diceeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    🎲 Dicee - Juego de Dados
+                </h2>
+                <button class="close-modal" onclick="closeGameModal('dicee')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-loading">
+                    <i class="fas fa-spinner fa-spin"></i> Cargando juego...
+                </div>
+                <iframe id="diceeFrame" class="game-iframe" src="" style="display: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Drum Kit -->
+    <div class="game-modal" id="drumkitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    🥁 Drum Kit - Batería Virtual
+                </h2>
+                <button class="close-modal" onclick="closeGameModal('drumkit')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-loading">
+                    <i class="fas fa-spinner fa-spin"></i> Cargando juego...
+                </div>
+                <iframe id="drumkitFrame" class="game-iframe" src="" style="display: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal para Simon Dice -->
+<div class="game-modal" id="simondiceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                🎮 Simon Dice - Juego de Memoria
+            </h2>
+            <button class="close-modal" onclick="closeGameModal('simondice')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-loading">
+                <i class="fas fa-spinner fa-spin"></i> Cargando juego...
+            </div>
+            <iframe id="simondiceFrame" class="game-iframe" src="" style="display: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal para Juego de Memoria -->
+<div class="game-modal" id="memoriaModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                🧠 Juego de Memoria
+            </h2>
+            <button class="close-modal" onclick="closeGameModal('memoria')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-loading">
+                <i class="fas fa-spinner fa-spin"></i> Cargando juego...
+            </div>
+            <iframe id="memoriaFrame" class="game-iframe" src="" style="display: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Scripts -->
+    <script>
+       // Menú de usuario
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+    if (userMenuBtn && userMenuDropdown) {
+        userMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userMenuDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            userMenuDropdown.classList.remove('active');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                userMenuDropdown.classList.remove('active');
+            }
+        });
+    }
+
+    // Sistema de modales para juegos
+    const gameRoutes = {
+    'dicee': '/games/dice-game/dicee.html',
+    'drumkit': '/games/drumkit/index.html',
+    'simondice': '/games/simon-dice/index.html',
+    'memoria': '/games/memoria/index.html'
+};
+
+    function openGameModal(gameName) {
+        const modal = document.getElementById(gameName + 'Modal');
+        const iframe = document.getElementById(gameName + 'Frame');
+        const loading = modal.querySelector('.modal-loading');
+        
+        if (modal && iframe) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Mostrar loading
+            loading.style.display = 'block';
+            iframe.style.display = 'none';
+            
+            // Cargar el juego
+            iframe.src = gameRoutes[gameName];
+            
+            // Esperar a que cargue completamente
+            iframe.onload = function() {
+                setTimeout(() => {
+                    loading.style.display = 'none';
+                    iframe.style.display = 'block';
+                }, 300);
+            };
+            
+            // Por si falla el onload, mostrar después de 2 segundos
+            setTimeout(() => {
+                loading.style.display = 'none';
+                iframe.style.display = 'block';
+            }, 2000);
+        }
+    }
+
+    function closeGameModal(gameName) {
+        const modal = document.getElementById(gameName + 'Modal');
+        
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    // Cerrar modal al hacer click fuera del contenido
+    document.querySelectorAll('.game-modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                const gameName = this.id.replace('Modal', '');
+                closeGameModal(gameName);
+            }
+        });
+    });
+
+    // Cerrar modal con tecla ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.game-modal.active').forEach(modal => {
+                const gameName = modal.id.replace('Modal', '');
+                closeGameModal(gameName);
+            });
+        }
+    });
+    </script>
+    <script src="/js/session-tracker.js"></script>
+</body>
+</html>

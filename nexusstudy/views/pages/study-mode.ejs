@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modo Estudio - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+
+/* Layout con sidebar igual a flashcards */
+.study-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 64px);
+    background: var(--bg-secondary);
+}
+
+.study-sidebar {
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+}
+
+.study-main {
+    background: var(--bg-primary);
+    padding: 2.5rem;
+}
+
+/* Secciones sidebar con banners de color */
+.sidebar-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 0;
+    overflow: hidden;
+}
+
+.sidebar-section-header {
+    padding: 0.625rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.sidebar-section-header i {
+    font-size: 0.875rem;
+}
+
+/* Colores de banner por sección */
+.sidebar-section:nth-child(1) .sidebar-section-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+}
+
+.sidebar-section:nth-child(2) .sidebar-section-header {
+    background: linear-gradient(135deg, var(--success), #10b981);
+}
+
+.sidebar-section:nth-child(3) .sidebar-section-header {
+    background: linear-gradient(135deg, var(--warning), #f59e0b);
+}
+
+.sidebar-section:nth-child(4) .sidebar-section-header {
+    background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+}
+
+.sidebar-section-content {
+    padding: 1.25rem;
+}
+
+.sidebar-info {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.sidebar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-list li {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    padding-left: 1.25rem;
+    position: relative;
+}
+
+.sidebar-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+
+/* Header principal */
+.study-header {
+    margin-bottom: 2.5rem;
+}
+
+.study-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.study-title i {
+    color: var(--primary);
+}
+
+.study-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.stat-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.stat-content p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0.25rem 0 0 0;
+}
+
+/* Grid de opciones */
+.study-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+}
+
+.study-method-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.study-method-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    opacity: 0.6;
+}
+
+.study-method-card.pomodoro-card::before {
+    background: linear-gradient(90deg, var(--warning), #f59e0b);
+}
+.study-method-card:hover::before {
+    height: 6px;
+    opacity: 1;
+}
+
+.study-method-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(79, 91, 147, 0.3);
+}
+
+.method-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    transition: transform 0.3s ease;
+}
+
+.study-method-card:hover .method-icon {
+    transform: scale(1.1);
+}
+
+.method-icon.flashcards {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    box-shadow: 0 4px 14px rgba(79, 91, 147, 0.3);
+}
+
+.method-icon.pomodoro {
+    background: linear-gradient(135deg, var(--warning), #f59e0b);
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+}
+
+.method-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.method-description {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.method-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--primary);
+    font-weight: 600;
+    transition: gap 0.3s ease;
+}
+
+.pomodoro-card .method-action {
+    color: var(--warning);
+}
+
+.study-method-card:hover .method-action {
+    gap: 0.75rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .study-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .study-sidebar {
+        display: none;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .study-options-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Inicio</a></li>
+                    <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="/notes" class="nav-link">Apuntes</a></li>
+                    <li><a href="/subjects" class="nav-link">Materias</a></li>
+                    <li><a href="/tasks" class="nav-link">Tareas</a></li>
+                    <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                    <li><a href="/games" class="nav-link">Juegos</a></li>
+                    <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                </ul>
+            </nav>
+            <% if (user) { %>
+            <div class="user-menu-container">
+                <button class="user-menu-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                    <div class="user-menu-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                            <div class="user-details">
+                                <p class="user-name"><%= user.email %></p>
+                                <p class="user-role">Estudiante</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a href="/logout" class="user-menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </header>
+
+    <div class="study-layout">
+    <aside class="study-sidebar">
+        <!-- Sección 1: Métodos de Estudio -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header">
+                <i class="fas fa-book-open"></i>
+                MÉTODOS DE ESTUDIO
+            </div>
+            <div class="sidebar-section-content">
+                <p class="sidebar-info">
+                    Combina diferentes técnicas para maximizar tu aprendizaje y retención de información.
+                </p>
+            </div>
+        </div>
+
+        <!-- Sección 2: Beneficios -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header">
+                <i class="fas fa-check-circle"></i>
+                BENEFICIOS
+            </div>
+            <div class="sidebar-section-content">
+                <ul class="sidebar-list">
+                    <li>Mejora la concentración</li>
+                    <li>Aumenta la retención</li>
+                    <li>Reduce el estrés</li>
+                    <li>Optimiza el tiempo</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sección 3: Recomendaciones -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header">
+                <i class="fas fa-lightbulb"></i>
+                RECOMENDACIONES
+            </div>
+            <div class="sidebar-section-content">
+                <p class="sidebar-info">
+                    <strong>Flashcards:</strong> Ideal para memorizar conceptos, definiciones y vocabulario.<br><br>
+                    <strong>Pomodoro:</strong> Perfecto para mantener el enfoque en tareas largas y complejas.
+                </p>
+            </div>
+        </div>
+    </aside>
+
+
+       <main class="study-main">
+    <div class="study-header">
+        <h1 class="study-title">
+            <i class="fas fa-graduation-cap"></i>
+            Modo Estudio
+        </h1>
+        <p class="study-subtitle">Elige tu método de estudio preferido</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🎴</div>
+            <div class="stat-content">
+                <h3>2</h3>
+                <p>Flashcards Activas</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🍅</div>
+            <div class="stat-content">
+                <h3>0</h3>
+                <p>Pomodoros Hoy</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                <h3>0h</h3>
+                <p>Tiempo Total</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+                <h3>8 🍅</h3>
+                <p>Meta Diaria</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="study-options-grid">
+
+                <!-- Flashcards -->
+                <a href="/flashcards" class="study-method-card">
+                    <div class="method-icon flashcards">
+                        🎴
+                    </div>
+                    <h3 class="method-title">Flashcards</h3>
+                    <p class="method-description">
+                        Repasa tus materias con tarjetas de estudio interactivas y mejora tu memorización
+                    </p>
+                    <div class="method-action">
+                        Comenzar
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <!-- Pomodoro -->
+                <a href="/pomodoro" class="study-method-card pomodoro-card">
+                    <div class="method-icon pomodoro">
+                        🍅
+                    </div>
+                    <h3 class="method-title">Técnica Pomodoro</h3>
+                    <p class="method-description">
+                        Gestiona tu tiempo de estudio con sesiones enfocadas de 25 minutos y descansos estratégicos
+                    </p>
+                    <div class="method-action">
+                        Comenzar
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenuDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!userMenuBtn.contains(e.target) && !userMenuDropdown.contains(e.target)) {
+                    userMenuDropdown.classList.remove('active');
+                }
+            });
+        }
+
+        // Cargar estadísticas en tiempo real
+    async function loadStudyStats() {
+        try {
+            const response = await fetch('/api/study/stats');
+            const stats = await response.json();
+            
+            // Actualizar las estadísticas en las cards
+            const statsCards = document.querySelectorAll('.stat-card .stat-content h3');
+            if (statsCards.length >= 3) {
+                statsCards[0].textContent = stats.flashcardsActivas;
+                statsCards[1].textContent = stats.pomodorosHoy;
+                statsCards[2].textContent = stats.tiempoTotal + 'h';
+            }
+        } catch (error) {
+            console.error('Error al cargar estadísticas:', error);
+        }
+    }
+
+    // Cargar al inicio
+    loadStudyStats();
+
+    // Actualizar cada 30 segundos
+    setInterval(loadStudyStats, 30000);
+
+    </script>
+    <script src="/js/session-tracker.js"></script>
+</body>
+</html>

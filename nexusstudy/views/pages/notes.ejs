@@ -1,0 +1,4172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        .notion-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: calc(100vh - 64px);
+            background: var(--bg-secondary);
+        }
+        
+        .notion-sidebar {
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        
+        .notion-main {
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 56px;
+    height: 56px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(79, 91, 147, 0.4);
+    z-index: 1001;
+    transition: all 0.3s ease;
+}
+        
+        .mobile-menu-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+      .sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;  
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    pointer-events: none;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+        
+        .notion-header {
+            padding: 2rem 2.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-primary);
+            opacity: 0;
+            animation: fadeInDown 0.5s ease forwards;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+        
+        .breadcrumb-separator {
+            opacity: 0.5;
+        }
+        
+        .page-title-large {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .page-title-large i {
+            color: var(--primary);
+        }
+        
+        .page-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            max-width: 800px;
+        }
+        
+        .view-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .view-tabs {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--bg-secondary);
+            padding: 0.25rem;
+            border-radius: var(--radius-md);
+            flex-wrap: wrap;
+        }
+        
+        .view-tab {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        .view-tab.active {
+            background: var(--bg-primary);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .notion-content {
+            flex: 1;
+            padding: 0 2.5rem 2.5rem;
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+        
+        .notes-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            overflow: visible;
+            box-shadow: var(--shadow-sm);
+            min-width: 700px;
+            opacity: 0;
+            animation: fadeInUp 0.5s ease forwards 0.2s;
+        }
+        
+        .notes-table th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .notes-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+            transition: all 0.2s ease;
+        }
+        
+        .notes-table tbody tr {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .notes-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .open-note-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            z-index: 10;
+        }
+        
+        .notes-table tbody tr:hover .open-note-btn {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+        
+        .open-note-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(79, 91, 147, 0.15);
+        }
+        
+        .open-note-btn i {
+            font-size: 0.75rem;
+        }
+        
+        .note-title-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .note-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .subject-badge {
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Colores específicos por materia */
+.subject-badge { background: #6b7280; } /* Default gris */
+
+/* Subject dots - usar colores dinámicos desde data-color */
+.subject-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+        
+        .date-cell {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .sidebar-section-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+        
+        .filter-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .filter-item.active {
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(79, 91, 147, 0.3);
+    transform: translateX(4px);
+}
+
+.filter-item.active i {
+    color: white;
+}
+
+        
+        .filter-item i {
+            width: 16px;
+            text-align: center;
+        }
+        
+        .filter-count {
+    margin-left: auto;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+}
+
+.filter-item.active .filter-count {
+    background: none;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 700;
+}
+        .new-note-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(79, 91, 147, 0.2);
+        }
+        
+        .new-note-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 91, 147, 0.3);
+        }
+        
+        .search-box-notion {
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+        
+        .search-box-notion input {
+            width: 100%;
+            padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        
+        .search-box-notion input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-primary);
+        }
+        
+        .search-box-notion i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+        
+        .subject-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ==================== PANEL LATERAL (NUEVO) ==================== */
+        .note-panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .note-panel-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .note-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 50vw;
+            height: 100vh;
+            background: var(--bg-primary);
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-panel.active {
+            transform: translateX(0);
+        }
+
+        .note-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .note-panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .note-panel-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .save-indicator {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .save-indicator.saving {
+            opacity: 1;
+            color: var(--warning);
+        }
+
+        .save-indicator.saved {
+    opacity: 1;
+    color: var(--success);  /* ← Verde pero SIN fondo */
+}
+
+        .save-indicator i {
+            font-size: 0.75rem;
+        }
+
+        .close-panel-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .close-panel-btn:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .note-panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-primary);
+        }
+
+        .form-textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-primary);
+        }
+
+        .emoji-picker-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .emoji-option {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .emoji-option:hover {
+            background: var(--bg-secondary);
+        }
+
+        .emoji-option.selected {
+            border-color: var(--primary);
+            background: var(--bg-secondary);
+        }
+
+        .note-panel-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .created-date {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+        }
+        
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 1200px) {
+    .note-panel {
+        width: 60vw;
+    }
+    
+    /* FIX NAVEGACIÓN TABLET */
+    .nav-container {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        padding: 0.75rem 1rem;
+        gap: 0.75rem;
+    }
+    
+    /* Logo a la izquierda */
+    .logo {
+        flex-shrink: 0;
+        order: 1;
+    }
+    
+    /* User menu a la derecha */
+    .user-menu-container {
+        margin-left: auto;
+        flex-shrink: 0;
+        order: 2;
+    }
+    
+    /* Menú de navegación ocupa toda la línea inferior */
+    nav {
+        order: 3;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    
+    .nav-menu {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0;
+    }
+    
+    .nav-link {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.7rem;
+    }
+}
+        
+/* ===== FIX TABLET: Evitar solapamiento ===== */
+@media (max-width: 1200px) {
+    .nav-container {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        padding: 0.75rem 1rem;
+        gap: 0.75rem;
+    }
+    
+    /* Logo a la izquierda */
+    .logo {
+        flex-shrink: 0;
+        order: 1;
+    }
+    
+    /* User menu a la derecha */
+    .user-menu-container {
+        margin-left: auto;
+        flex-shrink: 0;
+        order: 2;
+    }
+    
+    /* Menú de navegación ocupa toda la línea inferior */
+    nav {
+        order: 3;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    
+    .nav-menu {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0;
+    }
+    
+    .nav-link {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.7rem;
+    }
+
+    .note-panel {
+        width: 60vw;
+    }
+}
+
+@media (max-width: 1024px) {
+    .notion-layout {
+        grid-template-columns: 1fr;
+    }
+    
+   .notion-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    height: 100vh;
+    transform: translateX(-100%);
+    z-index: 1000;
+    box-shadow: var(--shadow-lg);
+    padding: 2rem 1.5rem;
+    overflow-y: auto;
+}
+
+    .notion-sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .mobile-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .sidebar-overlay {
+        display: block;
+    }
+    .sidebar-overlay {
+    display: none;
+}
+
+.sidebar-overlay.active {
+    display: block;
+}
+
+    .note-panel {
+        width: 85vw;
+    }
+}
+        
+       @media (max-width: 768px) {
+    /* Header ajustes */
+    .nav-container {
+        flex-direction: column;
+        height: auto;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        position: relative;
+        /* Ajustar overlay para móvil */
+.sidebar-overlay {
+    top: 0;
+}
+    }
+    
+    /* Logo centrado arriba */
+    .logo {
+        margin: 0 auto;
+        order: 1;
+    }
+    
+    /* User menu en esquina superior derecha (absoluto) */
+    .user-menu-container {
+        position: absolute !important;
+        top: 0.75rem !important;
+        right: 1rem !important;
+        transform: none !important;
+        margin-left: 0 !important;
+        order: 2;
+    }
+    
+    /* Menú de navegación debajo del logo */
+    nav {
+        order: 3;
+        width: 100%;
+    }
+    
+    .nav-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+        padding: 0.5rem 0;
+        width: 100%;
+    }
+    
+    .nav-link {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+    }
+    
+    /* Ajustar header para que el menú quepa */
+    .header, .navbar {
+        height: auto;
+        min-height: 56px;
+    }
+            
+            .notion-header {
+                padding: 1.5rem;
+            }
+            
+            .page-title-large {
+                font-size: 1.75rem;
+            }
+            
+            .page-description {
+                font-size: 0.875rem;
+            }
+            
+            .breadcrumb {
+                font-size: 0.8rem;
+            }
+            
+            .notion-content {
+                padding: 0 1.5rem 1.5rem;
+            }
+            
+            .notes-table {
+                font-size: 0.875rem;
+            }
+            
+            .notes-table th {
+                padding: 0.875rem 0.75rem;
+                font-size: 0.75rem;
+            }
+            
+            .notes-table td {
+                padding: 1rem 0.75rem;
+            }
+            
+            .subject-badge {
+                font-size: 0.7rem;
+                padding: 0.3rem 0.7rem;
+            }
+            
+            .date-cell {
+                font-size: 0.8rem;
+            }
+            
+            .note-panel {
+                width: 90vw;
+            }
+            
+            .note-panel-header {
+                padding: 1.25rem 1.5rem;
+            }
+            
+            .note-panel-title {
+                font-size: 1.125rem;
+            }
+            
+            .note-panel-content {
+                padding: 1.5rem;
+            }
+            
+            .form-label {
+                font-size: 0.8rem;
+            }
+            
+            .form-input, .form-select {
+                padding: 0.625rem;
+                font-size: 0.875rem;
+            }
+            
+            .btn {
+                padding: 0.625rem 1.25rem;
+                font-size: 0.875rem;
+            }
+            
+            .featured-notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    
+
+        /* ==================== SELECTOR DE EMOJI MEJORADO ==================== */
+.emoji-selector {
+    position: relative;
+    display: inline-block;
+}
+
+.selected-emoji {
+    width: 60px;
+    height: 60px;
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.selected-emoji:hover {
+    border-color: var(--primary);
+    background: var(--bg-primary);
+    transform: scale(1.05);
+}
+
+.emoji-dropdown {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.5rem;
+    box-shadow: var(--shadow-lg);
+    z-index: 100;
+    max-width: 400px;
+}
+
+.emoji-dropdown.active {
+    display: grid;
+}
+
+.emoji-option {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.emoji-option:hover {
+    background: var(--bg-secondary);
+    transform: scale(1.1);
+}
+
+/* ==================== ARCHIVOS ADJUNTOS ==================== */
+.attachments-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.attachment-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.attachment-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.attachment-btn:hover {
+    background: var(--bg-primary);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.attachment-btn i {
+    font-size: 0.875rem;
+}
+
+.attachments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+
+.attachment-item:hover {
+    border-color: var(--primary);
+}
+
+.attachment-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.attachment-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+}
+
+.attachment-icon i {
+    color: var(--primary);
+    font-size: 1.125rem;
+}
+
+.attachment-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.attachment-name {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.attachment-meta {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 0.25rem;
+}
+
+.attachment-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.attachment-action-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.attachment-action-btn:hover {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.attachment-action-btn.delete:hover {
+    color: var(--danger);
+}
+
+/* Modal para agregar enlace */
+.link-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1001;
+}
+
+.link-modal.active {
+    display: flex;
+}
+
+.link-modal-content {
+    background: var(--bg-primary);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    width: 90%;
+    max-width: 500px;
+}
+
+.link-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.link-modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.link-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.link-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.btn-secondary {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    background: var(--border);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+/* ==================== ESTILOS DE ETIQUETAS ==================== */
+        .tags-container {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .note-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        
+        .note-tag:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        
+        .note-tag .remove-tag {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+            font-size: 0.65rem;
+        }
+        
+        .note-tag .remove-tag:hover {
+            opacity: 1;
+        }
+        
+        .add-tag-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border: 1px dashed var(--border);
+            background: transparent;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .add-tag-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(79, 91, 147, 0.05);
+        }
+        
+        .tags-selector {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            left: 0;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            padding: 0.75rem;
+            min-width: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .tags-selector.active {
+            display: block;
+        }
+        
+        .tags-selector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .tags-selector-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .create-tag-btn {
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .create-tag-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .tags-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .tag-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tag-option:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .tag-option:active {
+    transform: scale(0.98);
+}
+        
+        .tag-option-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            appearance: none;
+            position: relative;
+        }
+        
+        .tag-option-checkbox:checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .tag-option-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .tag-option-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .tag-option-name {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        .delete-tag-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-light);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0;
+    padding: 0;
+}
+
+.tag-option:hover .delete-tag-btn {
+    opacity: 1;
+}
+
+.delete-tag-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+    transform: scale(1.1);
+}
+
+.delete-tag-btn i {
+    font-size: 0.75rem;
+}
+
+        /* Filtro de etiquetas en sidebar */
+        .filter-tags-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .filter-tag-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+        
+        .filter-tag-item:hover {
+            background: rgba(79, 91, 147, 0.05);
+        }
+        
+        .filter-tag-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .filter-tag-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .filter-tag-count {
+            margin-left: auto;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        
+.color-option {
+    width: 40px;
+    height: 40px;
+    border: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.color-option:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.color-option.selected {
+    border-color: white;
+    box-shadow: 0 0 0 2px var(--primary);
+}
+
+.color-option.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+
+        .tags-cell {
+    position: relative;
+    padding: 0.75rem 1rem !important;
+    overflow: visible;
+}
+
+.tags-container {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 24px;
+    position: relative;
+}
+
+.note-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.note-tag:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+}
+
+.note-tag .remove-tag {
+    cursor: pointer;
+    opacity: 0.8;
+    margin-left: 0.2rem;
+    font-size: 0.65rem;
+    transition: opacity 0.2s;
+}
+
+.note-tag .remove-tag:hover {
+    opacity: 1;
+}
+
+.add-tag-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border: 1.5px dashed var(--border);
+    background: transparent;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.add-tag-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(79, 91, 147, 0.05);
+}
+
+.tags-selector {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 0.75rem;
+    min-width: 240px;
+    max-height: 320px;
+    overflow-y: auto;
+    z-index: 10000;
+    display: none;
+}
+
+.tags-selector.active {
+    display: block;
+}
+
+.tags-selector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.tags-selector-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.create-tag-btn {
+    padding: 0.3rem 0.7rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.create-tag-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.tags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.tag-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.tag-option:hover {
+    background: var(--bg-secondary);
+}
+
+.tag-option-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    appearance: none;
+    position: relative;
+}
+
+.tag-option-checkbox:hover {
+    border-color: var(--primary);
+}
+
+.tag-option-checkbox:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.tag-option-checkbox:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.tag-option-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.tag-option-name {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.featured-notes-section {
+    margin-top: 3rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.featured-notes-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.featured-notes-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.featured-notes-title i {
+    color: var(--warning);
+}
+
+.featured-notes-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+}
+
+.featured-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+}
+
+.featured-note-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.featured-note-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--warning), var(--primary));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.featured-note-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    border-color: var(--primary);
+}
+
+.featured-note-card:hover::before {
+    opacity: 1;
+}
+
+.featured-note-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.featured-note-emoji {
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.featured-note-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.featured-note-title-text {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.featured-note-materia {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.featured-note-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);  
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-light);
+}
+
+.featured-note-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.featured-note-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+}
+
+.featured-note-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.featured-note-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.featured-note-badge.muy-usado {
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: white;
+}
+
+.featured-note-badge.usado {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    color: white;
+}
+
+.featured-note-badge.poco-usado {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: white;
+}
+
+.no-featured-notes {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+}
+
+.no-featured-notes i {
+    font-size: 3rem;
+    opacity: 0.3;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .featured-notes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Panel lateral ocupa toda la pantalla */
+    .note-panel {
+        width: 100vw;
+    }
+
+    .note-panel-content {
+        padding: 1.25rem;
+    }
+    
+    /* Notion header extra compacto */
+    .notion-header {
+        padding: 1.25rem 1rem;
+    }
+    
+    .page-title-large {
+        font-size: 1.5rem;
+    }
+    
+    .breadcrumb {
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    
+    /* Notion content extra compacto */
+    .notion-content {
+        padding: 0 1rem 1rem;
+    }
+    
+    /* Tabla extra compacta */
+    .notes-table th {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.7rem;
+    }
+    
+    .notes-table td {
+        padding: 0.875rem 0.5rem;
+    }
+    
+    .note-title-cell {
+        gap: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .note-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 0.875rem;
+    }
+    
+    .open-note-btn {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.75rem;
+    }
+    
+    /* Botón menú móvil compacto */
+    .mobile-menu-toggle {
+        width: 50px;
+        height: 50px;
+        font-size: 1.1rem;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 1001;
+    }
+    
+    /* Nav links extra compactos */
+    .nav-link {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.55rem;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Inicio</a></li>
+                    <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="/notes" class="nav-link active">Apuntes</a></li>
+                    <li><a href="/subjects" class="nav-link">Materias</a></li>
+                    <li><a href="/tasks" class="nav-link">Tareas</a></li>
+                    <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                    <li><a href="/games" class="nav-link">Juegos</a></li>
+                    <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                </ul>
+            </nav>
+            <% if (user) { %>
+            <div class="user-menu-container">
+                <button class="user-menu-btn" id="userMenuBtn">
+                    <div class="user-avatar">
+                        <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                    <div class="user-menu-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                            <div class="user-details">
+                                <p class="user-name"><%= user.email %></p>
+                                <p class="user-role">Estudiante</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a href="/logout" class="user-menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+    <div class="notion-layout">
+        <div class="notion-sidebar" id="notionSidebar">
+            <div class="search-box-notion">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Buscar apuntes..." id="searchInput">
+            </div>
+            
+            <button class="new-note-btn" id="newNoteBtn">
+                <i class="fas fa-plus"></i>
+                Crear Apunte
+            </button>
+            
+            <div class="sidebar-section">
+    <div class="sidebar-section-title">Organizar</div>
+    <div class="filter-group">
+        <div class="filter-item active" data-filter="all">
+            <i class="fas fa-sticky-note" style="color: var(--primary);"></i>
+            <span>Todo</span>
+            <span class="filter-count"><%= apuntes.length %></span>
+        </div>
+        <div class="filter-item" data-filter="recent">
+            <i class="fas fa-arrow-down" style="color: var(--success);"></i>
+            <span>Más reciente</span>
+        </div>
+        <div class="filter-item" data-filter="oldest">
+            <i class="fas fa-arrow-up" style="color: var(--text-light);"></i>
+            <span>Menos reciente</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros por Etiquetas -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">
+                <i class="fas fa-tags"></i> Etiquetas
+            </div>
+            <div id="filterTagsGroup" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <div style="text-align: center; padding: 1rem; color: var(--text-secondary); font-size: 0.875rem;">
+                    <i class="fas fa-tag" style="font-size: 1.5rem; opacity: 0.3; margin-bottom: 0.5rem; display: block;"></i>
+                    Cargando etiquetas...
+                </div>
+            </div>
+        </div>
+            
+            <div class="sidebar-section">
+    <div class="sidebar-section-title">Por Materia</div>
+    <div class="filter-group">
+        <% 
+        const materiaCount = {};
+        apuntes.forEach(a => {
+            const materia = a.materia_nombre || 'Sin materia';
+            materiaCount[materia] = (materiaCount[materia] || 0) + 1;
+        });
+        
+        // Sin materia primero
+        if (materiaCount['Sin materia']) {
+        %>
+        <div class="filter-item" data-filter-materia="Sin materia">
+            <div class="subject-dot" style="background: #6b7280;"></div>
+            <span>Sin materia</span>
+            <span class="filter-count"><%= materiaCount['Sin materia'] %></span>
+        </div>
+        <% } %>
+        
+        <% 
+        // Luego las demás materias
+        Object.entries(materiaCount).forEach(([materia, count]) => {
+            if (materia !== 'Sin materia') {
+        %>
+        <%
+// Obtener el color de la materia desde la BD
+const materiaData = apuntes.find(a => a.materia_nombre === materia);
+const materiaColor = materiaData?.materia_color || '#6b7280';
+%>
+<div class="filter-item" data-filter-materia="<%= materia %>">
+    <div class="subject-dot" style="background: <%= materiaColor %>;"></div>
+    <span><%= materia %></span>
+    <span class="filter-count"><%= count %></span>
+</div>
+        <% 
+            }
+        }); 
+        %>
+    </div>
+</div>
+
+        </div>
+        
+        <div class="notion-main">
+            <div class="notion-header">
+                <div class="breadcrumb">
+                    <span>Nexus Study</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span>Mis Apuntes</span>
+                </div>
+                
+                <h1 class="page-title-large">
+                    <i class="fas fa-sticky-note"></i>
+                    Biblioteca de Apuntes
+                </h1>
+                
+                <p class="page-description">
+                    Organiza todo tu material de estudio en un solo lugar. Crea nuevos apuntes, adjunta archivos y mantén todo sincronizado.
+                </p>
+                
+            </div>
+            
+            <div class="notion-content">
+                <table class="notes-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Título</th>
+                            <th style="width: 30%;">Etiquetas</th>
+                            <th style="width: 20%;">Fecha</th>
+                            <th style="width: 15%;">Materia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notesTableBody">
+                        <% if (apuntes && apuntes.length > 0) { %>
+                            <% apuntes.forEach(apunte => { %>
+                            <tr data-title="<%= apunte.titulo.toLowerCase() %>" data-note-id="<%= apunte.id %>">
+                                <td style="position: relative;">
+                                    <div class="note-title-cell">
+                                        <div class="note-icon"><%= apunte.emoji || '📝' %></div>
+                                        <span><%= apunte.titulo %></span>
+                                    </div>
+                                    <button class="open-note-btn" onclick="openNotePanel(<%= apunte.id %>)">
+                                        Abrir
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </td>
+                                <td class="tags-cell" onclick="event.stopPropagation()">
+                                    <div class="tags-container" id="tags-container-<%= apunte.id %>">
+                                        <!-- Etiquetas se cargarán dinámicamente aquí -->
+                                        <button class="add-tag-btn" onclick="event.stopPropagation(); toggleTagsSelector(<%= apunte.id %>)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <!-- Selector de etiquetas fuera del container principal -->
+                                    <div class="tags-selector" id="tags-selector-<%= apunte.id %>" onclick="event.stopPropagation()">
+                                        <div class="tags-selector-header">
+                                            <span class="tags-selector-title">Etiquetas</span>
+                                            <button class="create-tag-btn" onclick="event.stopPropagation(); openCreateTagModal()">
+                                                <i class="fas fa-plus"></i> Nueva
+                                            </button>
+                                        </div>
+                                        <div class="tags-list" id="tags-list-<%= apunte.id %>">
+                                            <!-- Se llenarán con JavaScript -->
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="date-cell">
+                                    <%= new Date(apunte.fecha_creacion).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                                </td>
+                                <td>
+                                    <span class="subject-badge" style="background: <%= apunte.materia_color || '#6b7280' %>;"><%= apunte.materia_nombre || 'Sin materia' %></span>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                 <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                                    <i class="fas fa-sticky-note" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                    <p>No hay apuntes todavía. ¡Crea tu primer apunte!</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+                </tbody>
+                </table>
+
+                <!-- ✅ SECCIÓN APUNTES DESTACADOS -->
+                <div class="featured-notes-section">
+                    <div class="featured-notes-header">
+                        <div>
+                            <h2 class="featured-notes-title">
+                                <i class="fas fa-star"></i>
+                                Apuntes Destacados
+                            </h2>
+                            <p class="featured-notes-subtitle">
+                                Tus apuntes más valiosos según recursos y etiquetas
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="featured-notes-grid" id="featuredNotesGrid">
+                        <!-- Se llenarán con JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL LATERAL PARA CREAR/EDITAR APUNTES -->
+    <div class="note-panel-overlay" id="notePanelOverlay"></div>
+    <div class="note-panel" id="notePanel">
+        <div class="note-panel-header">
+            <div class="note-panel-title">
+                <i class="fas fa-sticky-note"></i>
+                <span id="panelTitle">Nuevo Apunte</span>
+            </div>
+            <div class="note-panel-actions">
+                <div class="save-indicator" id="saveIndicator">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                    <span id="saveText">Guardando...</span>
+                </div>
+                <button class="close-panel-btn" id="closePanelBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="note-panel-content">
+            <form id="noteForm">
+                <input type="hidden" id="noteId" value="">
+
+                <!-- Fecha de creación (solo lectura) -->
+                <div class="form-group" id="createdDateGroup" style="display: none;">
+                    <div class="created-date">
+                        <i class="fas fa-calendar"></i>
+                        <span>Creado el <span id="createdDate"></span></span>
+                    </div>
+                </div>
+
+            <!-- Emoji -->
+            <div class="form-group">
+                <div class="emoji-selector">
+        <div class="selected-emoji" id="selectedEmoji">📝</div>
+        <div class="emoji-dropdown" id="emojiDropdown">
+    <div class="emoji-option" data-emoji="📝">📝</div>
+<div class="emoji-option" data-emoji="📚">📚</div>
+<div class="emoji-option" data-emoji="📖">📖</div>
+<div class="emoji-option" data-emoji="📓">📓</div>
+<div class="emoji-option" data-emoji="📔">📔</div>
+<div class="emoji-option" data-emoji="📕">📕</div>
+<div class="emoji-option" data-emoji="📗">📗</div>
+<div class="emoji-option" data-emoji="📘">📘</div>
+<div class="emoji-option" data-emoji="📙">📙</div>
+<div class="emoji-option" data-emoji="📄">📄</div>
+<div class="emoji-option" data-emoji="📃">📃</div>
+<div class="emoji-option" data-emoji="📋">📋</div>
+<div class="emoji-option" data-emoji="🔬">🔬</div>
+<div class="emoji-option" data-emoji="🧪">🧪</div>
+<div class="emoji-option" data-emoji="🧬">🧬</div>
+<div class="emoji-option" data-emoji="💡">💡</div>
+<div class="emoji-option" data-emoji="🎨">🎨</div>
+<div class="emoji-option" data-emoji="🎭">🎭</div>
+<div class="emoji-option" data-emoji="🌍">🌍</div>
+<div class="emoji-option" data-emoji="⚡">⚡</div>
+<div class="emoji-option" data-emoji="🔥">🔥</div>
+<div class="emoji-option" data-emoji="⭐">⭐</div>
+<div class="emoji-option" data-emoji="🎯">🎯</div>
+<div class="emoji-option" data-emoji="🚀">🚀</div>
+<div class="emoji-option" data-emoji="💻">💻</div>
+<div class="emoji-option" data-emoji="🖥️">🖥️</div>
+<div class="emoji-option" data-emoji="⌨️">⌨️</div>
+<div class="emoji-option" data-emoji="🎓">🎓</div>
+<div class="emoji-option" data-emoji="🏆">🏆</div>
+<div class="emoji-option" data-emoji="📐">📐</div>
+<div class="emoji-option" data-emoji="📏">📏</div>
+<div class="emoji-option" data-emoji="✏️">✏️</div>
+<div class="emoji-option" data-emoji="✒️">✒️</div>
+<div class="emoji-option" data-emoji="🖊️">🖊️</div>
+<div class="emoji-option" data-emoji="🖍️">🖍️</div>
+<div class="emoji-option" data-emoji="📌">📌</div>
+<div class="emoji-option" data-emoji="📍">📍</div>
+<div class="emoji-option" data-emoji="🔖">🔖</div>
+<div class="emoji-option" data-emoji="📎">📎</div>
+<div class="emoji-option" data-emoji="🧮">🧮</div>
+                    </div>
+                    <input type="hidden" id="noteEmoji" value="📝">
+                </div>
+
+                <!-- Título -->
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input 
+                        type="text" 
+                        id="noteTitle" 
+                        class="form-input" 
+                        placeholder="Ingresa el titulo del apunte"
+                        required
+                    >
+                </div>
+
+                <!-- Materia -->
+                <div class="form-group">
+                    <label class="form-label">Materia</label>
+                    <select id="noteSubject" class="form-select">
+                        <option value="">Sin materia</option>
+                    </select>
+                </div>
+
+                <!-- Contenido -->
+                <div class="form-group">
+                    <label class="form-label">Contenido</label>
+                    <textarea 
+                        id="noteContent" 
+                        class="form-input form-textarea" 
+                        placeholder="Escribe el contenido de tu apunte aquí..."
+                    ></textarea>
+                </div>
+                <!-- Archivos Adjuntos -->
+<div class="form-group">
+    <label class="form-label">Archivos Adjuntos</label>
+    
+    <div class="attachments-section">
+        <!-- Botones para agregar archivos -->
+        <div class="attachment-buttons">
+            <label for="fileInput" class="attachment-btn">
+                <i class="fas fa-paperclip"></i>
+                Adjuntar archivo
+            </label>
+            <input type="file" id="fileInput" style="display: none;" multiple>
+            
+            <button type="button" class="attachment-btn" id="addLinkBtn">
+                <i class="fas fa-link"></i>
+                Agregar enlace
+            </button>
+        </div>
+        
+        <!-- Lista de archivos adjuntos -->
+        <div class="attachments-list" id="attachmentsList">
+            <!-- Los archivos se agregan dinámicamente aquí-->
+        </div>
+    </div>
+</div>
+            </form>
+        </div>
+
+        <div class="note-panel-footer">
+            <button class="btn btn-danger" id="deleteNoteBtn" style="display: none;">
+                <i class="fas fa-trash"></i>
+                Eliminar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== VARIABLES GLOBALES ====================
+        let currentNoteId = null;
+        let autoSaveTimeout = null;
+        let subjects = [];
+        let isEditing = false;
+        let attachments = []; // Array para almacenar archivos adjuntos
+        let currentAttachments = []; 
+
+        // ==================== ELEMENTOS DEL DOM ====================
+        const newNoteBtn = document.getElementById('newNoteBtn');
+        const notePanel = document.getElementById('notePanel');
+        const notePanelOverlay = document.getElementById('notePanelOverlay');
+        const closePanelBtn = document.getElementById('closePanelBtn');
+        const saveIndicator = document.getElementById('saveIndicator');
+        const saveText = document.getElementById('saveText');
+        const panelTitle = document.getElementById('panelTitle');
+        const deleteNoteBtn = document.getElementById('deleteNoteBtn');
+
+        // Campos del formulario
+        const noteIdInput = document.getElementById('noteId');
+        const noteTitleInput = document.getElementById('noteTitle');
+        const noteSubjectSelect = document.getElementById('noteSubject');
+        const noteContentTextarea = document.getElementById('noteContent');
+        const noteEmojiInput = document.getElementById('noteEmoji');
+        const createdDateGroup = document.getElementById('createdDateGroup');
+        const createdDateSpan = document.getElementById('createdDate');
+
+        // ==================== CARGAR MATERIAS ====================
+        async function loadSubjects() {
+            try {
+                const response = await fetch('/api/subjects-list');
+                subjects = await response.json();
+                
+                noteSubjectSelect.innerHTML = '<option value="">Sin materia</option>';
+                subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject.id;
+                    option.textContent = `${subject.emoji} ${subject.nombre}`;
+                    noteSubjectSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error al cargar materias:', error);
+            }
+        }
+
+        // ==================== ABRIR/CERRAR PANEL ====================
+        function openPanel() {
+            notePanel.classList.add('active');
+            notePanelOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePanel() {
+            notePanel.classList.remove('active');
+            notePanelOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+            resetForm();
+        }
+
+function resetForm() {
+    currentNoteId = null;
+    isEditing = false;
+    noteIdInput.value = '';
+    noteTitleInput.value = '';
+    noteSubjectSelect.value = '';
+    noteContentTextarea.value = '';
+    noteEmojiInput.value = '📝';
+    
+    // Resetear emoji visual
+    document.getElementById('selectedEmoji').textContent = '📝';
+    
+    // Resetear emoji seleccionado
+    document.querySelectorAll('.emoji-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (opt.getAttribute('data-emoji') === '📝') {
+            opt.classList.add('selected');
+        }
+    });
+    
+    // Resetear archivos adjuntos
+    currentAttachments = [];
+    renderAttachments();
+    
+    panelTitle.textContent = 'Nuevo Apunte';
+    deleteNoteBtn.style.display = 'none';
+    createdDateGroup.style.display = 'none';
+    hideSaveIndicator();
+}
+
+ // Resetear emoji visual
+    document.getElementById('selectedEmoji').textContent = 'ðŸ“';
+    
+    // Resetear archivos adjuntos
+    attachments = [];
+    renderAttachments();
+
+
+        // ==================== INDICADORES DE GUARDADO ====================
+    function showSaving() {
+    const saveIcon = saveIndicator.querySelector('i');
+    saveIndicator.classList.remove('saved');
+    saveIndicator.classList.add('saving');
+    saveIcon.className = 'fas fa-circle-notch fa-spin';
+    saveText.textContent = 'Guardando...';
+}
+
+function showSaved() {
+    const saveIcon = saveIndicator.querySelector('i');
+    saveIndicator.classList.remove('saving');
+    saveIndicator.classList.add('saved');
+    saveIcon.className = 'fas fa-check-circle';
+    saveText.textContent = 'Guardado';
+    
+    setTimeout(() => {
+        hideSaveIndicator();
+    }, 1500);
+}
+
+        function hideSaveIndicator() {
+            saveIndicator.classList.remove('saving', 'saved');
+        }
+
+        // ==================== AUTOGUARDADO ====================
+        function scheduleAutoSave() {
+            if (autoSaveTimeout) {
+                clearTimeout(autoSaveTimeout);
+            }
+            
+            autoSaveTimeout = setTimeout(() => {
+                saveNote();
+            }, 500); // 0.5 segundo de inactividad
+        }
+
+        // ==================== GUARDAR APUNTE ====================
+        async function saveNote() {
+    const titulo = noteTitleInput.value.trim();
+    
+    // NO GUARDAR si no hay tí­tulo
+    if (!titulo) {
+        console.log('âš ï¸ No se guarda: falta el título');
+        return;
+    }
+
+    showSaving();
+
+    const noteData = {
+        titulo: titulo,
+        contenido: noteContentTextarea.value.trim() || '',
+        materia_id: noteSubjectSelect.value || null,
+        emoji: noteEmojiInput.value || 'ðŸ“'
+    };
+
+    try {
+        let response;
+        
+        if (isEditing && currentNoteId) {
+            // Actualizar apunte existente
+            response = await fetch(`/api/notes/${currentNoteId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(noteData)
+            });
+        } else {
+            // Crear nuevo apunte
+            response = await fetch('/api/notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(noteData)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.success) {
+            showSaved();
+            
+            // Si es un apunte nuevo, actualizar el ID y cambiar a modo ediciÃ³n
+            if (!isEditing) {
+                currentNoteId = result.apunte.id;
+                isEditing = true;
+                noteIdInput.value = result.apunte.id;
+                panelTitle.textContent = 'Editar Apunte';
+                deleteNoteBtn.style.display = 'block';
+                
+                // Mostrar fecha de creaciÃ³n
+                createdDateGroup.style.display = 'block';
+                const fecha = new Date(result.apunte.fecha_creacion);
+                createdDateSpan.textContent = fecha.toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                // Agregar a la tabla
+                addNoteToTable(result.apunte);
+            } else {
+                // Actualizar en la tabla
+                updateNoteInTable(result.apunte);
+            }
+
+            console.log('âœ… Apunte guardado:', result.apunte);
+        } else {
+            throw new Error(result.error || 'Error desconocido al guardar');
+        }
+    } catch (error) {
+        console.error('âŒ Error al guardar:', error);
+        hideSaveIndicator();
+        
+        // Mostrar error al usuario de forma amigable
+        const errorMsg = error.message.includes('Failed to fetch') 
+            ? 'Error de conexiÃ³n. Verifica tu internet.' 
+            : 'Error al guardar el apunte. Intenta nuevamente.';
+        
+        alert(errorMsg);
+    }
+}
+
+        // ==================== AGREGAR/ACTUALIZAR EN TABLA ====================
+        function addNoteToTable(apunte) {
+            const tableBody = document.getElementById('notesTableBody');
+            
+            // Remover mensaje de "no hay apuntes" si existe
+            const emptyRow = tableBody.querySelector('td[colspan="3"]');
+            if (emptyRow) {
+                emptyRow.closest('tr').remove();
+            }
+
+            // Obtener nombre de materia
+            let materiaNombre = 'Sin materia';
+            if (apunte.materia_id) {
+                const materia = subjects.find(s => s.id === apunte.materia_id);
+                if (materia) {
+                    materiaNombre = materia.nombre;
+                }
+            }
+
+            const fecha = new Date(apunte.fecha_creacion);
+            const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
+                day: 'numeric', 
+                month: 'short', 
+                year: 'numeric' 
+            });
+
+            // Obtener el color de la materia
+let materiaColor = '#6b7280'; // Default gris
+if (apunte.materia_id) {
+    const materia = subjects.find(s => s.id === apunte.materia_id);
+    if (materia && materia.color) {
+        materiaColor = materia.color;
+    }
+}
+
+const row = document.createElement('tr');
+row.setAttribute('data-title', apunte.titulo.toLowerCase());
+row.setAttribute('data-note-id', apunte.id);
+row.innerHTML = `
+    <td style="position: relative;">
+        <div class="note-title-cell">
+            <div class="note-icon">${apunte.emoji || '📝'}</div>
+            <span>${apunte.titulo}</span>
+        </div>
+        <button class="open-note-btn" onclick="openNotePanel(${apunte.id})">
+            Abrir
+            <i class="fas fa-external-link-alt"></i>
+        </button>
+    </td>
+    <td class="tags-cell" onclick="event.stopPropagation()">
+        <div class="tags-container" id="tags-container-${apunte.id}">
+            <button class="add-tag-btn" onclick="event.stopPropagation(); toggleTagsSelector(${apunte.id})">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="tags-selector" id="tags-selector-${apunte.id}" onclick="event.stopPropagation()">
+            <div class="tags-selector-header">
+                <span class="tags-selector-title">Etiquetas</span>
+                <button class="create-tag-btn" onclick="event.stopPropagation(); openCreateTagModal()">
+                    <i class="fas fa-plus"></i> Nueva
+                </button>
+            </div>
+            <div class="tags-list" id="tags-list-${apunte.id}">
+                <!-- Se llenarán con JavaScript -->
+            </div>
+        </div>
+    </td>
+    <td class="date-cell">${fechaFormateada}</td>
+    <td>
+        <span class="subject-badge" style="background: ${materiaColor};">${materiaNombre}</span>
+    </td>
+`;
+            tableBody.insertBefore(row, tableBody.firstChild);
+        }
+
+        function updateNoteInTable(apunte) {
+    const row = document.querySelector(`tr[data-note-id="${apunte.id}"]`);
+    if (!row) return;
+
+    // Obtener nombre de materia
+    let materiaNombre = 'Sin materia';
+    if (apunte.materia_id) {
+        const materia = subjects.find(s => s.id === apunte.materia_id);
+        if (materia) {
+            materiaNombre = materia.nombre;
+        }
+    }
+
+    // Obtener el color de la materia
+    let materiaColor = '#6b7280';
+    if (apunte.materia_id) {
+        const materia = subjects.find(s => s.id === apunte.materia_id);
+        if (materia && materia.color) {
+            materiaColor = materia.color;
+        }
+    }
+
+    row.setAttribute('data-title', apunte.titulo.toLowerCase());
+    row.querySelector('.note-icon').textContent = apunte.emoji || '📝';
+    row.querySelector('.note-title-cell span').textContent = apunte.titulo;
+
+    const badge = row.querySelector('.subject-badge');
+    badge.textContent = materiaNombre;
+    badge.style.background = materiaColor;
+}
+
+        // ==================== ABRIR APUNTE EXISTENTE ====================
+        async function openNotePanel(noteId) {
+    try {
+        const response = await fetch(`/api/notes/${noteId}`);
+        const apunte = await response.json();
+
+        if (apunte) {
+            currentNoteId = apunte.id;
+            isEditing = true;
+
+            noteIdInput.value = apunte.id;
+            noteTitleInput.value = apunte.titulo;
+            noteSubjectSelect.value = apunte.materia_id || '';
+            noteContentTextarea.value = apunte.contenido || '';
+            noteEmojiInput.value = apunte.emoji || 'ðŸ“';
+            
+            // Actualizar emoji visual
+            document.getElementById('selectedEmoji').textContent = apunte.emoji || 'ðŸ“';
+
+            // Actualizar emoji seleccionado
+            document.querySelectorAll('.emoji-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.getAttribute('data-emoji') === apunte.emoji) {
+                    opt.classList.add('selected');
+                }
+            });
+
+            panelTitle.textContent = 'Editar Apunte';
+            deleteNoteBtn.style.display = 'block';
+
+            // Mostrar fecha de creaciÃ³n
+            createdDateGroup.style.display = 'block';
+            const fecha = new Date(apunte.fecha_creacion);
+            createdDateSpan.textContent = fecha.toLocaleDateString('es-ES', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // âœ… Cargar archivos adjuntos
+            await loadAttachments();
+
+            openPanel();
+        }
+    } catch (error) {
+        console.error('Error al cargar apunte:', error);
+        alert('Error al cargar el apunte');
+    }
+}
+
+        // ==================== ELIMINAR APUNTE ====================
+        async function deleteNote() {
+            if (!currentNoteId) return;
+
+            if (!confirm('Â¿EstÃ¡s seguro de que deseas eliminar este apunte?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/notes/${currentNoteId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Remover de la tabla
+                    const row = document.querySelector(`tr[data-note-id="${currentNoteId}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+
+                    // Verificar si la tabla estÃ¡ vacÃ­a
+                    const tableBody = document.getElementById('notesTableBody');
+                    if (tableBody.children.length === 0) {
+                        tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="3" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                                    <i class="fas fa-sticky-note" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                    <p>No hay apuntes todavÃ­a. Â¡Crea tu primer apunte!</p>
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    closePanel();
+                    console.log('âœ… Apunte eliminado');
+                } else {
+                    alert('Error al eliminar el apunte');
+                }
+            } catch (error) {
+                console.error('Error al eliminar:', error);
+                alert('Error al eliminar el apunte');
+            }
+        }
+
+        // ==================== SELECTOR DE EMOJI ====================
+function setupEmojiSelector() {
+    const selectedEmoji = document.getElementById('selectedEmoji');
+    const emojiDropdown = document.getElementById('emojiDropdown');
+    const emojiOptions = document.querySelectorAll('.emoji-option');
+    
+    // Toggle dropdown al hacer clic en el emoji seleccionado
+    selectedEmoji.addEventListener('click', (e) => {
+        e.stopPropagation();
+        emojiDropdown.classList.toggle('active');
+    });
+    
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener('click', () => {
+        emojiDropdown.classList.remove('active');
+    });
+    
+    emojiDropdown.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+    
+    // Seleccionar emoji
+    emojiOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            const emoji = this.getAttribute('data-emoji');
+            selectedEmoji.textContent = emoji;
+            noteEmojiInput.value = emoji;
+            emojiDropdown.classList.remove('active');
+            scheduleAutoSave();
+        });
+    });
+}            
+
+
+// ==================== ARCHIVOS ADJUNTOS ====================
+
+function setupAttachments() {
+    const fileInput = document.getElementById('fileInput');
+    const addLinkBtn = document.getElementById('addLinkBtn');
+    const linkModal = document.getElementById('linkModal');
+    const closeLinkModalBtn = document.getElementById('closeLinkModalBtn');
+    const cancelLinkBtn = document.getElementById('cancelLinkBtn');
+    const saveLinkBtn = document.getElementById('saveLinkBtn');
+    const linkTitle = document.getElementById('linkTitle');
+    const linkUrl = document.getElementById('linkUrl');
+    
+    // Manejar archivos locales
+    fileInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files);
+        
+        if (!currentNoteId) {
+            alert('Debes guardar el apunte primero antes de adjuntar archivos');
+            fileInput.value = '';
+            return;
+        }
+        
+        for (const file of files) {
+            await uploadFile(file);
+        }
+        
+        fileInput.value = ''; // Reset input
+    });
+    
+    // Abrir modal para agregar enlace
+    addLinkBtn.addEventListener('click', () => {
+        if (!currentNoteId) {
+            alert('Debes guardar el apunte primero antes de agregar enlaces');
+            return;
+        }
+        linkModal.classList.add('active');
+        linkTitle.value = '';
+        linkUrl.value = '';
+        linkTitle.focus();
+    });
+    
+    // Cerrar modal
+    closeLinkModalBtn.addEventListener('click', () => {
+        linkModal.classList.remove('active');
+    });
+    
+    cancelLinkBtn.addEventListener('click', () => {
+        linkModal.classList.remove('active');
+    });
+    
+    linkModal.addEventListener('click', (e) => {
+        if (e.target === linkModal) {
+            linkModal.classList.remove('active');
+        }
+    });
+    
+    // Guardar enlace
+    saveLinkBtn.addEventListener('click', async () => {
+        const title = linkTitle.value.trim();
+        const url = linkUrl.value.trim();
+        
+        if (!title || !url) {
+            alert('Por favor completa todos los campos');
+            return;
+        }
+        
+        if (!isValidUrl(url)) {
+            alert('Por favor ingresa una URL vÃ¡lida');
+            return;
+        }
+        
+        await addLink(title, url);
+        linkModal.classList.remove('active');
+    });
+}
+
+// Subir archivo al servidor
+async function uploadFile(file) {
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch(`/api/notes/${currentNoteId}/attachments/upload`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            await loadAttachments();
+            console.log('âœ… Archivo subido:', result.attachment);
+        } else {
+            alert('Error al subir archivo: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error al subir archivo:', error);
+        alert('Error al subir el archivo');
+    }
+}
+
+// Agregar enlace
+async function addLink(name, url) {
+    try {
+        const response = await fetch(`/api/notes/${currentNoteId}/attachments/link`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, url })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            await loadAttachments();
+            console.log('âœ… Enlace agregado:', result.attachment);
+        } else {
+            alert('Error al agregar enlace: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error al agregar enlace:', error);
+        alert('Error al agregar el enlace');
+    }
+}
+
+// Cargar archivos adjuntos desde el servidor
+async function loadAttachments() {
+    if (!currentNoteId) {
+        currentAttachments = [];
+        renderAttachments();
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/notes/${currentNoteId}/attachments`);
+        currentAttachments = await response.json();
+        renderAttachments();
+    } catch (error) {
+        console.error('Error al cargar adjuntos:', error);
+        currentAttachments = [];
+        renderAttachments();
+    }
+}
+
+// Eliminar adjunto
+async function removeAttachment(attachmentId) {
+    if (!confirm('Â¿Estás seguro de eliminar este archivo?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/notes/${currentNoteId}/attachments/${attachmentId}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            await loadAttachments();
+            console.log('âœ… Adjunto eliminado');
+        } else {
+            alert('Error al eliminar: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error al eliminar adjunto:', error);
+        alert('Error al eliminar el archivo');
+    }
+}
+
+// Renderizar archivos adjuntos
+function renderAttachments() {
+    const attachmentsList = document.getElementById('attachmentsList');
+    
+    if (currentAttachments.length === 0) {
+        attachmentsList.innerHTML = '<p style="color: var(--text-light); font-size: 0.875rem; text-align: center; padding: 1rem;">No hay archivos adjuntos</p>';
+        return;
+    }
+    
+    attachmentsList.innerHTML = currentAttachments.map(att => {
+    const isLink = att.tipo_recurso === 'enlace';  // ✅ Usar tipo_recurso
+    const icon = isLink ? 'fa-link' : getFileIcon(att.tipo_recurso);
+        const meta = isLink ? 'Enlace externo' : formatFileSize(att.tamanio_bytes);
+        const openAction = isLink 
+            ? `onclick="window.open('${att.ruta_archivo}', '_blank')"` 
+            : `onclick="window.open('${att.ruta_archivo}', '_blank')"`;
+        
+        return `
+            <div class="attachment-item">
+                <div class="attachment-info" style="cursor: pointer;" ${openAction}>
+                    <div class="attachment-icon">
+                        <i class="fas ${icon}"></i>
+                    </div>
+                    <div class="attachment-details">
+                        <div class="attachment-name">${att.nombre_archivo}</div>
+                        <div class="attachment-meta">${meta}</div>
+                    </div>
+                </div>
+                <div class="attachment-actions">
+                    <button class="attachment-action-btn" ${openAction} title="Abrir">
+                        <i class="fas fa-external-link-alt"></i>
+                    </button>
+                    <button class="attachment-action-btn delete" onclick="removeAttachment(${att.id})" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Obtener icono segÃºn tipo de archivo
+function getFileIcon(tipoRecurso) {
+    if (tipoRecurso === 'pdf') return 'fa-file-pdf';
+    if (tipoRecurso === 'imagen') return 'fa-file-image';
+    if (tipoRecurso === 'documento') return 'fa-file-word';
+    if (tipoRecurso === 'video') return 'fa-file-video';
+    if (tipoRecurso === 'enlace') return 'fa-link';
+    return 'fa-file';
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+function isValidUrl(string) {
+    try {
+        new URL(string);
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+        // ==================== EVENT LISTENERS ====================
+        
+        // Abrir panel para nuevo apunte
+        newNoteBtn.addEventListener('click', () => {
+            resetForm();
+            openPanel();
+        });
+
+        // Cerrar panel
+        closePanelBtn.addEventListener('click', closePanel);
+        notePanelOverlay.addEventListener('click', closePanel);
+
+        // Cerrar con tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && notePanel.classList.contains('active')) {
+                closePanel();
+            }
+        });
+
+        // Autoguardado en campos
+        noteTitleInput.addEventListener('input', scheduleAutoSave);
+        noteContentTextarea.addEventListener('input', scheduleAutoSave);
+        noteSubjectSelect.addEventListener('change', scheduleAutoSave);
+
+        // Selector de emoji
+        document.querySelectorAll('.emoji-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.emoji-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                noteEmojiInput.value = this.getAttribute('data-emoji');
+                scheduleAutoSave();
+            });
+        });
+
+        // Eliminar apunte
+        deleteNoteBtn.addEventListener('click', deleteNote);
+
+        // ==================== SIDEBAR MÃ“VIL ====================
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const notionSidebar = document.getElementById('notionSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const menuIcon = mobileMenuToggle.querySelector('i');
+
+  function toggleSidebar() {
+    const isActive = notionSidebar.classList.toggle('active');
+    sidebarOverlay.classList.toggle('active', isActive);
+    
+    if (isActive) {
+        menuIcon.classList.remove('fa-bars');
+        menuIcon.classList.add('fa-times');
+        document.body.style.overflow = 'hidden';
+    } else {
+        menuIcon.classList.remove('fa-times');
+        menuIcon.classList.add('fa-bars');
+        document.body.style.overflow = '';
+    }
+}
+
+        mobileMenuToggle.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+
+        // ==================== BÃšSQUEDA ====================
+        const searchInput = document.getElementById('searchInput');
+        const tableBody = document.getElementById('notesTableBody');
+
+        searchInput.addEventListener('input', function(e) {
+    const query = e.target.value.toLowerCase().trim();
+    
+    if (query === '') {
+        // Si no hay búsqueda, aplicar filtros normales
+        applyFilters();
+    } else {
+        // Si hay búsqueda, filtrar por título
+        const rows = tableBody.querySelectorAll('tr:not(.no-results-message)');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            const title = row.getAttribute('data-title');
+            
+            if (!title) {
+                row.style.display = '';
+                return;
+            }
+            
+            if (title.includes(query)) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        let noResults = tableBody.querySelector('.no-results-message');
+        if (visibleCount === 0 && query !== '' && rows.length > 0) {
+            if (!noResults) {
+                noResults = document.createElement('tr');
+                noResults.className = 'no-results-message';
+                noResults.innerHTML = `
+                    <td colspan="3" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                        <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <p>No se encontraron apuntes que coincidan con "${query}"</p>
+                    </td>
+                `;
+                tableBody.appendChild(noResults);
+            }
+        } else if (noResults) {
+            noResults.remove();
+        }
+    }
+});
+
+// ==================== GESTIÓN DE ETIQUETAS ====================
+
+let allTagsGlobal = [];
+let currentNoteIdForTags = null;
+
+// Cargar todas las etiquetas del usuario
+async function loadAllTags() {
+    try {
+        const response = await fetch('/api/etiquetas');
+        if (!response.ok) throw new Error('Error al cargar etiquetas');
+        
+        allTagsGlobal = await response.json();
+        console.log('✅ Etiquetas cargadas:', allTagsGlobal.length);
+        renderTagFilters();
+    } catch (error) {
+        console.error('❌ Error al cargar etiquetas:', error);
+    }
+}
+
+// Cargar etiquetas para todas las notas
+async function loadTagsForAllNotes() {
+    const containers = document.querySelectorAll('[id^="tags-container-"]');
+    
+    for (const container of containers) {
+        const noteId = container.id.replace('tags-container-', '');
+        await loadTagsForNote(noteId);
+    }
+}
+
+// Cargar etiquetas de un apunte específico
+async function loadTagsForNote(noteId) {
+    try {
+        const response = await fetch(`/api/apuntes/${noteId}/etiquetas`);
+        if (!response.ok) throw new Error('Error al cargar etiquetas');
+        
+        const tags = await response.json();
+        renderNoteTags(noteId, tags);
+        
+    } catch (error) {
+        console.error(`❌ Error al cargar etiquetas del apunte ${noteId}:`, error);
+    }
+}
+
+// Renderizar etiquetas en una nota
+function renderNoteTags(noteId, tags) {
+    const container = document.getElementById(`tags-container-${noteId}`);
+    if (!container) {
+        console.warn(`Container no encontrado para nota ${noteId}`);
+        return;
+    }
+    
+    // Limpiar solo las etiquetas, NO el botón ni el selector
+    const existingTags = container.querySelectorAll('.note-tag');
+    existingTags.forEach(tag => tag.remove());
+    
+    // Obtener el botón de agregar
+    const addBtn = container.querySelector('.add-tag-btn');
+    
+    // Agregar etiquetas antes del botón
+    tags.forEach(tag => {
+        const tagEl = document.createElement('span');
+        tagEl.className = 'note-tag';
+        tagEl.style.background = tag.color;
+        tagEl.innerHTML = `
+            ${tag.nombre}
+            <span class="remove-tag" onclick="event.stopPropagation(); removeTagFromNote(${noteId}, ${tag.id})">
+                <i class="fas fa-times"></i>
+            </span>
+        `;
+        
+        // Insertar ANTES del botón
+        if (addBtn) {
+            container.insertBefore(tagEl, addBtn);
+        } else {
+            container.appendChild(tagEl);
+        }
+    });
+    
+    // ✅ Actualizar contadores después de renderizar
+    setTimeout(() => renderTagFilters(), 100);
+}
+
+// Mostrar/ocultar selector de etiquetas
+function toggleTagsSelector(noteId) {
+    const selector = document.getElementById(`tags-selector-${noteId}`);
+    if (!selector) {
+        console.warn(`Selector no encontrado para nota ${noteId}`);
+        return;
+    }
+    
+    // Cerrar otros selectores abiertos
+    document.querySelectorAll('.tags-selector.active').forEach(s => {
+        if (s.id !== `tags-selector-${noteId}`) {
+            s.classList.remove('active');
+        }
+    });
+    
+    // Toggle del selector actual
+    const isActive = selector.classList.toggle('active');
+    
+    if (isActive) {
+        currentNoteIdForTags = noteId;
+        renderTagOptions(noteId);
+        console.log(`✅ Selector de etiquetas abierto para nota ${noteId}`);
+    } else {
+        console.log(`❌ Selector de etiquetas cerrado`);
+    }
+}
+
+// Renderizar opciones de etiquetas en el selector
+// Renderizar opciones de etiquetas en el selector
+async function renderTagOptions(noteId) {
+    const tagsList = document.getElementById(`tags-list-${noteId}`);
+    if (!tagsList) {
+        console.warn(`Tags list no encontrado para nota ${noteId}`);
+        return;
+    }
+    
+    try {
+        // Obtener etiquetas actuales del apunte
+        const response = await fetch(`/api/apuntes/${noteId}/etiquetas`);
+        if (!response.ok) throw new Error('Error al cargar etiquetas');
+        
+        const currentTags = await response.json();
+        const currentTagIds = currentTags.map(t => t.id);
+        
+        tagsList.innerHTML = '';
+        
+        if (allTagsGlobal.length === 0) {
+            tagsList.innerHTML = `
+                <div style="text-align: center; padding: 1.5rem; color: var(--text-secondary); font-size: 0.875rem;">
+                    <i class="fas fa-tag" style="font-size: 2rem; opacity: 0.3; margin-bottom: 0.5rem; display: block;"></i>
+                    <p>No hay etiquetas disponibles</p>
+                    <p style="font-size: 0.75rem; margin-top: 0.5rem;">Crea una nueva etiqueta con el botón +</p>
+                </div>
+            `;
+            return;
+        }
+        
+        allTagsGlobal.forEach(tag => {
+            const isChecked = currentTagIds.includes(tag.id);
+            
+            const option = document.createElement('div');
+            option.className = 'tag-option';
+            option.style.display = 'flex';
+            option.style.justifyContent = 'space-between';
+            option.style.alignItems = 'center';
+            
+            option.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 0.6rem; flex: 1;">
+        <span class="tag-option-color" style="background: ${tag.color}"></span>
+        <span class="tag-option-name">${tag.nombre}</span>
+    </div>
+    <button 
+        class="delete-tag-btn" 
+        onclick="event.stopPropagation(); deleteTag(${tag.id})"
+        title="Eliminar etiqueta"
+    >
+        <i class="fas fa-trash"></i>
+    </button>
+`;
+            
+            // ⬅️⬅️⬅️ AGREGAR AQUÍ EL EVENT LISTENER
+           option.addEventListener('click', function(e) {
+    if (e.target.closest('.delete-tag-btn')) return;
+    
+    // Simplemente toggle basado en si la etiqueta ya está asignada
+    const newState = !isChecked;
+    toggleTagForNote(noteId, tag.id, newState);
+    
+    // Actualizar visualmente de inmediato (opcional, para mejor UX)
+    this.style.opacity = '0.6';
+    setTimeout(() => {
+        renderTagOptions(noteId);
+    }, 200);
+});
+            
+            tagsList.appendChild(option);
+        });
+        
+        console.log(`✅ ${allTagsGlobal.length} opciones de etiquetas renderizadas`);
+        
+    } catch (error) {
+        console.error('❌ Error al renderizar opciones:', error);
+        tagsList.innerHTML = `
+            <div style="text-align: center; padding: 1rem; color: var(--danger); font-size: 0.875rem;">
+                Error al cargar etiquetas
+            </div>
+        `;
+    }
+}
+
+// Asignar/quitar etiqueta
+async function toggleTagForNote(noteId, tagId, isChecked) {
+    try {
+        const url = `/api/apuntes/${noteId}/etiquetas/${tagId}`;
+        const method = isChecked ? 'POST' : 'DELETE';
+        
+        const response = await fetch(url, { method });
+        if (!response.ok) throw new Error('Error');
+        
+        await loadTagsForNote(noteId);
+        console.log(`✅ Etiqueta ${isChecked ? 'agregada' : 'removida'}`);
+        
+    } catch (error) {
+        console.error('❌ Error:', error);
+    }
+}
+
+// Quitar etiqueta
+async function removeTagFromNote(noteId, tagId) {
+    try {
+        const response = await fetch(`/api/apuntes/${noteId}/etiquetas/${tagId}`, {
+            method: 'DELETE'
+        });
+        
+        if (!response.ok) throw new Error('Error');
+        
+        await loadTagsForNote(noteId);
+        console.log('✅ Etiqueta removida');
+        
+    } catch (error) {
+        console.error('❌ Error:', error);
+    }
+}
+
+// Eliminar una etiqueta permanentemente
+async function deleteTag(tagId) {
+    const tag = allTagsGlobal.find(t => t.id === tagId);
+    if (!tag) {
+        console.error('Etiqueta no encontrada');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/etiquetas/${tagId}`, {
+            method: 'DELETE'
+        });
+        
+        if (!response.ok) throw new Error('Error al eliminar etiqueta');
+        
+        console.log(`✅ Etiqueta "${tag.nombre}" eliminada`);
+        
+        // Recargar etiquetas globales
+        await loadAllTags();
+        
+        // Recargar etiquetas de todas las notas
+        await loadTagsForAllNotes();
+        
+        // Si hay un selector abierto, actualizarlo
+        if (currentNoteIdForTags) {
+            await renderTagOptions(currentNoteIdForTags);
+        }
+        
+        // Aplicar filtros para actualizar vista
+        filterByTags();
+        
+    } catch (error) {
+        console.error('❌ Error al eliminar etiqueta:', error);
+        alert('Error al eliminar la etiqueta. Intenta nuevamente.');
+    }
+}
+
+// Renderizar filtros en sidebar
+function renderTagFilters() {
+    const container = document.getElementById('filterTagsGroup');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (allTagsGlobal.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 1rem; color: var(--text-secondary); font-size: 0.8rem;"><i class="fas fa-tag" style="font-size: 1.5rem; opacity: 0.3; margin-bottom: 0.5rem; display: block;"></i>No hay etiquetas</div>';
+        return;
+    }
+    
+    // Contar cuántos apuntes tiene cada etiqueta
+    const tagCounts = {};
+    allTagsGlobal.forEach(tag => {
+        tagCounts[tag.id] = 0;
+    });
+    
+    // Contar apuntes por etiqueta
+    document.querySelectorAll('.note-tag').forEach(noteTag => {
+        const tagName = noteTag.textContent.trim().replace('×', '').trim();
+        const tag = allTagsGlobal.find(t => t.nombre === tagName);
+        if (tag) {
+            tagCounts[tag.id]++;
+        }
+    });
+    
+    allTagsGlobal.forEach(tag => {
+        const item = document.createElement('div');
+        item.className = 'filter-item';
+        item.setAttribute('data-tag-id', tag.id);
+        
+        // ✅ Marcar como activo si está en currentTagsFilter
+        if (currentTagsFilter.includes(tag.id)) {
+            item.classList.add('active');
+        }
+        
+        item.innerHTML = `
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${tag.color}; flex-shrink: 0;"></span>
+            <span>${tag.nombre}</span>
+            <span class="filter-count" style="margin-left: auto; font-size: 0.75rem; opacity: 0.7;">${tagCounts[tag.id]}</span>
+        `;
+        
+        container.appendChild(item);
+    });
+}
+
+
+// Filtrar apuntes por etiquetas seleccionadas
+function filterByTags() {
+    const tableBody = document.getElementById('notesTableBody');
+    const rows = Array.from(tableBody.querySelectorAll('tr:not(.no-results-message)'));
+    
+    // Obtener etiquetas seleccionadas
+    const selectedTagItems = document.querySelectorAll('.filter-item[data-tag-id].active');
+    const selectedTags = Array.from(selectedTagItems).map(item => parseInt(item.getAttribute('data-tag-id')));
+    
+    console.log('🏷️ Filtros activos:', selectedTags);
+    
+    // Si no hay etiquetas seleccionadas, mostrar todos y salir
+    if (selectedTags.length === 0) {
+        rows.forEach(row => {
+            if (!row.closest('tbody').querySelector('td[colspan]')) {
+                row.style.display = '';
+            }
+        });
+        removeNoResultsMessage();
+        return;
+    }
+    
+    // Filtrar filas
+    let visibleCount = 0;
+    rows.forEach(row => {
+        const noteId = row.getAttribute('data-note-id');
+        if (!noteId) {
+            row.style.display = 'none';
+            return;
+        }
+        
+        const tagsContainer = document.getElementById(`tags-container-${noteId}`);
+        
+        if (!tagsContainer) {
+            row.style.display = 'none';
+            return;
+        }
+        
+        // Obtener IDs de etiquetas del apunte
+        const noteTags = Array.from(tagsContainer.querySelectorAll('.note-tag'));
+        const noteTagNames = noteTags.map(tag => {
+            // Extraer solo el texto del nombre, sin la X
+            const fullText = tag.textContent || tag.innerText;
+            return fullText.replace(/×/g, '').trim();
+        });
+        
+        console.log(`Nota ${noteId} tiene etiquetas:`, noteTagNames);
+        
+        // Verificar si el apunte tiene ALGUNA de las etiquetas seleccionadas
+        const hasMatchingTag = selectedTags.some(selectedTagId => {
+            const selectedTag = allTagsGlobal.find(t => t.id === selectedTagId);
+            if (!selectedTag) return false;
+            
+            const matches = noteTagNames.includes(selectedTag.nombre);
+            if (matches) {
+                console.log(`✅ Nota ${noteId} coincide con etiqueta "${selectedTag.nombre}"`);
+            }
+            return matches;
+        });
+        
+        if (hasMatchingTag) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Mostrar mensaje si no hay resultados
+    if (visibleCount === 0) {
+        showNoResultsMessage('No hay apuntes con las etiquetas seleccionadas');
+    } else {
+        removeNoResultsMessage();
+    }
+    
+    console.log(`✅ ${visibleCount} apuntes visibles de ${rows.length} totales`);
+}
+
+// Mostrar mensaje de "sin resultados"
+function showNoResultsMessage(message) {
+    const tableBody = document.getElementById('notesTableBody');
+    let noResults = tableBody.querySelector('.no-results-message');
+    
+    if (!noResults) {
+        noResults = document.createElement('tr');
+        noResults.className = 'no-results-message';
+        noResults.innerHTML = `
+            <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                <i class="fas fa-filter" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p>${message}</p>
+            </td>
+        `;
+        tableBody.appendChild(noResults);
+    }
+}
+
+// Remover mensaje de "sin resultados"
+function removeNoResultsMessage() {
+    const tableBody = document.getElementById('notesTableBody');
+    const noResults = tableBody.querySelector('.no-results-message');
+    if (noResults) {
+        noResults.remove();
+    }
+}
+
+// Modal crear etiqueta
+function openCreateTagModal() {
+    event.stopPropagation();
+    const modal = document.getElementById('createTagModal');
+    const nameInput = document.getElementById('newTagName');
+    const colorInput = document.getElementById('newTagColor');
+    
+    // Resetear valores
+    nameInput.value = '';
+    colorInput.value = '#6B7280';
+    
+    // Remover selección de colores
+    document.querySelectorAll('.color-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (opt.getAttribute('data-color') === '#6B7280') {
+            opt.classList.add('selected');
+        }
+    });
+    
+    // Mostrar modal
+    modal.classList.add('active');
+    nameInput.focus();
+}
+
+
+// Cerrar selector al hacer click fuera
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.tags-selector') && !e.target.closest('.add-tag-btn')) {
+        document.querySelectorAll('.tags-selector.active').forEach(s => {
+            s.classList.remove('active');
+        });
+    }
+});
+
+// Hacer funciones globales
+window.toggleTagsSelector = toggleTagsSelector;
+window.toggleTagForNote = toggleTagForNote;
+window.removeTagFromNote = removeTagFromNote;
+window.openCreateTagModal = openCreateTagModal;
+window.deleteTag = deleteTag;
+
+        // ==================== MENÚ DE USUARIO ====================
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+        if (userMenuBtn && userMenuDropdown) {
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenuDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', () => {
+                userMenuDropdown.classList.remove('active');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    userMenuDropdown.classList.remove('active');
+                }
+            });
+        }
+
+// ==================== INICIALIZACIÓN ====================
+document.addEventListener('DOMContentLoaded', () => {
+    loadSubjects();
+    setupEmojiSelector();
+    setupAttachments();
+    renderAttachments();
+    loadAllTags();
+    loadTagsForAllNotes();
+    setupTagFilters();
+    loadFeaturedNotes();
+    
+    // ==================== SETUP MODAL CREAR ETIQUETA ====================
+    const createTagModal = document.getElementById('createTagModal');
+    const closeCreateTagModalBtn = document.getElementById('closeCreateTagModalBtn');
+    const cancelCreateTagBtn = document.getElementById('cancelCreateTagBtn');
+    const saveCreateTagBtn = document.getElementById('saveCreateTagBtn');
+    const newTagName = document.getElementById('newTagName');
+    const newTagColor = document.getElementById('newTagColor');
+
+    // Verificar que todos los elementos existan
+    if (!createTagModal || !closeCreateTagModalBtn || !cancelCreateTagBtn || 
+        !saveCreateTagBtn || !newTagName || !newTagColor) {
+        console.error('❌ Elementos del modal de etiquetas no encontrados');
+        return;
+    }
+
+    console.log('✅ Modal de crear etiqueta inicializado correctamente');
+
+    // Cerrar modal - botón X
+    closeCreateTagModalBtn.addEventListener('click', () => {
+        createTagModal.classList.remove('active');
+        console.log('Modal cerrado (X)');
+    });
+
+    // Cerrar modal - botón Cancelar
+    cancelCreateTagBtn.addEventListener('click', () => {
+        createTagModal.classList.remove('active');
+        console.log('Modal cerrado (Cancelar)');
+    });
+
+    // Cerrar modal - click fuera
+    createTagModal.addEventListener('click', (e) => {
+        if (e.target === createTagModal) {
+            createTagModal.classList.remove('active');
+            console.log('Modal cerrado (click fuera)');
+        }
+    });
+
+    // Seleccionar color
+    document.querySelectorAll('.color-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            newTagColor.value = this.getAttribute('data-color');
+            console.log('Color seleccionado:', this.getAttribute('data-color'));
+        });
+    });
+
+// Guardar etiqueta
+saveCreateTagBtn.addEventListener('click', async () => {
+    const nombre = newTagName.value.trim();
+    const color = newTagColor.value;
+    
+    console.log('Intentando crear etiqueta:', { nombre, color });
+    
+    if (!nombre) {
+        alert('Por favor ingresa un nombre para la etiqueta');
+        newTagName.focus();
+        return;
+    }
+    
+    try {
+        // 1️⃣ Crear la etiqueta
+        const response = await fetch('/api/etiquetas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre, color })
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error);
+        }
+        
+        const result = await response.json();
+        console.log('✅ Etiqueta creada exitosamente:', result);
+        
+        createTagModal.classList.remove('active');
+        
+        // 2️⃣ Recargar etiquetas globales
+        await loadAllTags();
+        
+        // 3️⃣ Si se creó desde un apunte específico, asignarla automáticamente
+        if (currentNoteIdForTags && result.id) {
+            console.log(`🏷️ Asignando etiqueta ${result.id} al apunte ${currentNoteIdForTags}`);
+            
+            try {
+                const assignResponse = await fetch(`/api/apuntes/${currentNoteIdForTags}/etiquetas/${result.id}`, {
+                    method: 'POST'
+                });
+                
+                if (assignResponse.ok) {
+                    console.log('✅ Etiqueta asignada automáticamente');
+                    await loadTagsForNote(currentNoteIdForTags);
+                } else {
+                    console.warn('⚠️ No se pudo asignar la etiqueta automáticamente');
+                }
+            } catch (assignError) {
+                console.error('❌ Error al asignar etiqueta:', assignError);
+            }
+            
+            // Actualizar el selector de etiquetas
+            await renderTagOptions(currentNoteIdForTags);
+        } else {
+            // Si no hay apunte activo, solo recargar etiquetas de todas las notas
+            await loadTagsForAllNotes();
+        }
+        
+        // Actualizar filtros
+        filterByTags();
+        
+        // 4️⃣ Limpiar campos del modal
+        newTagName.value = '';
+        newTagColor.value = '#6B7280';
+        document.querySelectorAll('.color-option').forEach(opt => {
+            opt.classList.remove('selected');
+            if (opt.getAttribute('data-color') === '#6B7280') {
+                opt.classList.add('selected');
+            }
+        });
+        
+    } catch (error) {
+        console.error('❌ Error al crear etiqueta:', error);
+        alert('Error: ' + error.message);
+    }
+});
+
+// Enter para guardar
+newTagName.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        saveCreateTagBtn.click();
+    }
+});
+
+}); // ← FIN del DOMContentLoaded (solo un cierre aquí)
+
+
+// ==================== FILTROS ====================
+
+let currentSortOrder = null; // null = sin orden, 'recent', 'oldest'
+let currentMateriaFilter = null; // null = todas, string = materia específica
+let currentTagsFilter = []; // array de IDs de etiquetas seleccionadas
+
+// Filtros de organización (Todo, Más reciente, Menos reciente)
+document.querySelectorAll('.filter-item[data-filter]').forEach(item => {
+    item.addEventListener('click', function() {
+        const filter = this.getAttribute('data-filter');
+        
+        if (filter === 'all') {
+            // Si hace clic en "Todo", resetear SOLO el orden
+            currentSortOrder = null;
+            
+            // Remover active de todos los filtros de orden
+            document.querySelectorAll('.filter-item[data-filter]').forEach(f => {
+                f.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+        } else {
+            // Si hace clic en "Más reciente" o "Menos reciente"
+            if (currentSortOrder === filter) {
+                // Si ya estaba activo, desactivar
+                currentSortOrder = null;
+                this.classList.remove('active');
+                
+                // Activar "Todo"
+                document.querySelector('.filter-item[data-filter="all"]')?.classList.add('active');
+            } else {
+                // Activar el nuevo filtro
+                currentSortOrder = filter;
+                
+                // Remover active de todos
+                document.querySelectorAll('.filter-item[data-filter]').forEach(f => {
+                    f.classList.remove('active');
+                });
+                this.classList.add('active');
+            }
+        }
+        
+        // Aplicar filtros
+        applyAllFilters();
+    });
+});
+
+// Filtros por materia
+document.querySelectorAll('.filter-item[data-filter-materia]').forEach(item => {
+    item.addEventListener('click', function() {
+        const materia = this.getAttribute('data-filter-materia');
+        
+        if (currentMateriaFilter === materia) {
+            // Si ya estaba activo, desactivar
+            currentMateriaFilter = null;
+            this.classList.remove('active');
+        } else {
+            // Remover active de todos los filtros de materia
+            document.querySelectorAll('.filter-item[data-filter-materia]').forEach(f => {
+                f.classList.remove('active');
+            });
+            
+            // Activar el nuevo filtro
+            currentMateriaFilter = materia;
+            this.classList.add('active');
+        }
+        
+        // Aplicar filtros
+        applyAllFilters();
+    });
+});
+
+// Filtros por etiquetas (modificar el event listener existente)
+function setupTagFilters() {
+    const container = document.getElementById('filterTagsGroup');
+    if (!container) return;
+    
+    // Delegar eventos para filtros de etiquetas
+    container.addEventListener('click', (e) => {
+        const filterItem = e.target.closest('.filter-item[data-tag-id]');
+        if (!filterItem) return;
+        
+        const tagId = parseInt(filterItem.getAttribute('data-tag-id'));
+        
+        if (currentTagsFilter.includes(tagId)) {
+            // Si ya estaba activo, desactivar
+            currentTagsFilter = currentTagsFilter.filter(id => id !== tagId);
+            filterItem.classList.remove('active');
+        } else {
+            // Activar el nuevo filtro
+            currentTagsFilter.push(tagId);
+            filterItem.classList.add('active');
+        }
+        
+        // Aplicar filtros
+        applyAllFilters();
+    });
+}
+
+// Función para aplicar TODOS los filtros combinados
+function applyAllFilters() {
+    const tableBody = document.getElementById('notesTableBody');
+    const rows = Array.from(tableBody.querySelectorAll('tr:not(.no-results-message)'));
+    
+    console.log('🔍 Aplicando filtros:', {
+        orden: currentSortOrder,
+        materia: currentMateriaFilter,
+        etiquetas: currentTagsFilter
+    });
+    
+    // 1️⃣ FILTRAR por materia
+    rows.forEach(row => {
+        const materiaText = row.querySelector('.subject-badge')?.textContent.trim();
+        let showByMateria = true;
+        
+        if (currentMateriaFilter) {
+            showByMateria = (materiaText === currentMateriaFilter);
+        }
+        
+        row.setAttribute('data-show-materia', showByMateria);
+    });
+    
+    // 2️⃣ FILTRAR por etiquetas
+    rows.forEach(row => {
+        const noteId = row.getAttribute('data-note-id');
+        let showByTags = true;
+        
+        if (currentTagsFilter.length > 0 && noteId) {
+            const tagsContainer = document.getElementById(`tags-container-${noteId}`);
+            
+            if (tagsContainer) {
+                const noteTags = Array.from(tagsContainer.querySelectorAll('.note-tag'));
+                const noteTagNames = noteTags.map(tag => {
+                    const fullText = tag.textContent || tag.innerText;
+                    return fullText.replace(/×/g, '').trim();
+                });
+                
+                // Verificar si tiene ALGUNA de las etiquetas seleccionadas
+                showByTags = currentTagsFilter.some(selectedTagId => {
+                    const selectedTag = allTagsGlobal.find(t => t.id === selectedTagId);
+                    return selectedTag && noteTagNames.includes(selectedTag.nombre);
+                });
+            } else {
+                showByTags = false;
+            }
+        }
+        
+        row.setAttribute('data-show-tags', showByTags);
+    });
+    
+    // 3️⃣ MOSTRAR/OCULTAR según filtros combinados
+    let visibleRows = [];
+    rows.forEach(row => {
+        const showByMateria = row.getAttribute('data-show-materia') === 'true';
+        const showByTags = row.getAttribute('data-show-tags') === 'true';
+        
+        // Mostrar solo si pasa TODOS los filtros activos
+        if (showByMateria && showByTags) {
+            row.style.display = '';
+            visibleRows.push(row);
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // 4️⃣ ORDENAR filas visibles (si hay filtro de orden)
+    if (currentSortOrder && visibleRows.length > 0) {
+        const rowsWithDates = visibleRows.map(row => {
+            const dateCell = row.querySelector('.date-cell');
+            const dateText = dateCell ? dateCell.textContent.trim() : '';
+            
+            let dateObj = new Date();
+            
+            if (dateText) {
+                const months = {
+                    'ene': 0, 'feb': 1, 'mar': 2, 'abr': 3, 'may': 4, 'jun': 5,
+                    'jul': 6, 'ago': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dic': 11
+                };
+                
+                const parts = dateText.toLowerCase().split(' ');
+                if (parts.length >= 3) {
+                    const day = parseInt(parts[0]);
+                    const month = months[parts[1].substring(0, 3)];
+                    const year = parseInt(parts[2]);
+                    dateObj = new Date(year, month, day);
+                }
+            }
+            
+            return { row, date: dateObj };
+        });
+        
+        // Ordenar según currentSortOrder
+        if (currentSortOrder === 'recent') {
+            rowsWithDates.sort((a, b) => b.date - a.date);
+        } else if (currentSortOrder === 'oldest') {
+            rowsWithDates.sort((a, b) => a.date - b.date);
+        }
+        
+        // Reordenar en el DOM
+        rowsWithDates.forEach(item => {
+            tableBody.appendChild(item.row);
+        });
+    }
+    
+    // 5️⃣ MENSAJE si no hay resultados
+    removeNoResultsMessage();
+    
+    if (visibleRows.length === 0) {
+        showNoResultsMessage('No hay apuntes que coincidan con los filtros seleccionados');
+    }
+    
+    console.log(`✅ ${visibleRows.length} apuntes visibles de ${rows.length} totales`);
+}
+
+// ==================== APUNTES DESTACADOS ====================
+
+async function loadFeaturedNotes() {
+    try {
+        const response = await fetch('/api/vistas/apuntes-destacados');
+        const result = await response.json();
+        
+        if (!result.success) {
+            throw new Error(result.error);
+        }
+        
+        renderFeaturedNotes(result.data);
+        
+    } catch (error) {
+        console.error('❌ Error al cargar apuntes destacados:', error);
+        document.getElementById('featuredNotesGrid').innerHTML = `
+            <div class="no-featured-notes" style="grid-column: 1 / -1;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error al cargar apuntes destacados</p>
+            </div>
+        `;
+    }
+}
+
+function renderFeaturedNotes(apuntes) {
+    const grid = document.getElementById('featuredNotesGrid');
+    
+    if (!apuntes || apuntes.length === 0) {
+        grid.innerHTML = `
+            <div class="no-featured-notes" style="grid-column: 1 / -1;">
+                <i class="fas fa-star"></i>
+                <p>Aún no tienes apuntes destacados</p>
+                <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+                    Crea flashcards, agrega recursos y etiquetas para que tus apuntes aparezcan aquí
+                </p>
+            </div>
+        `;
+        return;
+    }
+    
+    grid.innerHTML = apuntes.map(apunte => {
+        // Determinar clase del badge según nivel de uso
+        let badgeClass = '';
+        let badgeIcon = '';
+        
+        if (apunte.nivel_uso.includes('MUY USADO')) {
+            badgeClass = 'muy-usado';
+            badgeIcon = '⭐⭐⭐';
+        } else if (apunte.nivel_uso.includes('USADO')) {
+            badgeClass = 'usado';
+            badgeIcon = '⭐⭐';
+        } else if (apunte.nivel_uso.includes('POCO USADO')) {
+            badgeClass = 'poco-usado';
+            badgeIcon = '⭐';
+        }
+        
+        return `
+            <div class="featured-note-card" onclick="openNotePanel(${apunte.apunte_id})">
+                <span class="featured-note-badge ${badgeClass}">
+                    ${badgeIcon}
+                </span>
+                
+                <div class="featured-note-header">
+                    <div class="featured-note-emoji">${apunte.emoji || '📝'}</div>
+                    <div class="featured-note-info">
+                        <h3 class="featured-note-title-text">${apunte.titulo}</h3>
+                        ${apunte.materia ? `
+                            <span class="featured-note-materia" style="background: ${apunte.color_materia || '#6b7280'}20; color: ${apunte.color_materia || '#6b7280'};">
+                                ${apunte.materia}
+                            </span>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                <div class="featured-note-stats">
+    <div class="featured-note-stat">
+        <div class="featured-note-stat-value">${apunte.recursos_adjuntos || 0}</div>
+        <div class="featured-note-stat-label">Recursos</div>
+    </div>
+    <div class="featured-note-stat">
+        <div class="featured-note-stat-value">${apunte.etiquetas_asignadas || 0}</div>
+        <div class="featured-note-stat-label">Etiquetas</div>
+    </div>
+</div>
+            </div>
+        `;
+    }).join('');
+}
+
+        // Hacer openNotePanel global para el onclick
+        window.openNotePanel = openNotePanel;
+        window.removeAttachment = removeAttachment;
+
+    </script>
+    </div> 
+    <!-- Modal para agregar enlace -->
+<div class="link-modal" id="linkModal">
+    <div class="link-modal-content">
+        <div class="link-modal-header">
+            <h3 class="link-modal-title">Agregar Enlace</h3>
+            <button class="close-panel-btn" id="closeLinkModalBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="link-modal-body">
+            <div class="form-group">
+                <label class="form-label">Título del enlace</label>
+                <input type="text" id="linkTitle" class="form-input" placeholder="Ej: Documentación oficial">
+            </div>
+            <div class="form-group">
+                <label class="form-label">URL</label>
+                <input type="url" id="linkUrl" class="form-input" placeholder="https://...">
+            </div>
+        </div>
+        <div class="link-modal-footer">
+            <button class="btn btn-secondary" id="cancelLinkBtn">Cancelar</button>
+            <button class="btn btn-primary" id="saveLinkBtn">Agregar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear etiqueta -->
+<div class="link-modal" id="createTagModal">
+    <div class="link-modal-content">
+        <div class="link-modal-header">
+            <h3 class="link-modal-title">
+                <i class="fas fa-tag"></i>
+                Nueva Etiqueta
+            </h3>
+            <button class="close-panel-btn" id="closeCreateTagModalBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="link-modal-body">
+            <div class="form-group">
+                <label class="form-label">Nombre de la etiqueta</label>
+                <input 
+                    type="text" 
+                    id="newTagName" 
+                    class="form-input" 
+                    placeholder="Ej: Examen Final"
+                    maxlength="50"
+                >
+            </div>
+            <div class="form-group">
+                <label class="form-label">Color</label>
+                <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.75rem; margin-top: 0.5rem;">
+                    <button type="button" class="color-option" data-color="#EF4444" style="background: #EF4444;"></button>
+                    <button type="button" class="color-option" data-color="#F59E0B" style="background: #F59E0B;"></button>
+                    <button type="button" class="color-option" data-color="#10B981" style="background: #10B981;"></button>
+                    <button type="button" class="color-option" data-color="#3B82F6" style="background: #3B82F6;"></button>
+                    <button type="button" class="color-option" data-color="#8B5CF6" style="background: #8B5CF6;"></button>
+                    <button type="button" class="color-option" data-color="#EC4899" style="background: #EC4899;"></button>
+                    <button type="button" class="color-option" data-color="#6B7280" style="background: #6B7280;"></button>
+                    <button type="button" class="color-option" data-color="#14B8A6" style="background: #14B8A6;"></button>
+                </div>
+                <input type="hidden" id="newTagColor" value="#6B7280">
+            </div>
+        </div>
+        <div class="link-modal-footer">
+            <button class="btn btn-secondary" id="cancelCreateTagBtn">Cancelar</button>
+            <button class="btn btn-primary" id="saveCreateTagBtn">Crear Etiqueta</button>
+        </div>
+    </div>
+</div>
+<script src="/js/session-tracker.js"></script>
+</body>
+</html>

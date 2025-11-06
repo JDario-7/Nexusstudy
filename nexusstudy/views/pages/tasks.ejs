@@ -1,0 +1,3174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tareas - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        .tasks-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: calc(100vh - 64px);
+            background: var(--bg-secondary);
+        }
+        
+        .tasks-sidebar {
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+        
+        .tasks-main {
+            background: var(--bg-primary);
+            padding: 2rem;
+        }
+        
+        .tasks-header {
+            margin-bottom: 2rem;
+        }
+        
+        .tasks-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .tasks-title i {
+            color: var(--primary);
+        }
+        
+        .tasks-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        
+        .new-task-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(79, 91, 147, 0.2);
+        }
+        
+        .new-task-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 91, 147, 0.3);
+        }
+        
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+        }
+        
+        .sidebar-section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .filter-item:hover {
+            background: var(--bg-primary);
+        }
+        
+        .filter-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .filter-count {
+            margin-left: auto;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+        
+        .tasks-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .task-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .task-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+        
+        .task-card.completed {
+            opacity: 0.6;
+        }
+        
+        .task-card.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+            transition: all 0.2s ease;
+            appearance: none;
+            position: relative;
+        }
+        
+        .task-checkbox:hover {
+            border-color: var(--primary);
+        }
+        
+        .task-checkbox:checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .task-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .task-content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .task-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        
+        .task-due-date {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        
+        .task-due-date.urgent {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger);
+        }
+        
+        .task-due-date.soon {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--warning);
+        }
+        
+        .task-due-date.normal {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success);
+        }
+        
+        .task-subject-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .task-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all 0.15s ease;
+}
+        
+        .task-card:hover .task-actions {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+}
+        
+        .task-action-btn {
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+}
+        
+        .task-action-btn:hover {
+    background: var(--bg-secondary);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(79, 91, 147, 0.15);
+}
+        
+        .slide-panel-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .slide-panel-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        .slide-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50vw;  /* Ya está correcto */
+    background: var(--bg-primary);
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+        
+        .slide-panel.active {
+            transform: translateX(0);
+        }
+        
+        .slide-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            gap: 1rem;
+        }
+        
+        .slide-panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        .auto-save-indicator {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .auto-save-indicator.saving {
+            opacity: 1;
+            color: var(--primary);
+        }
+        
+        .auto-save-indicator.saved {
+            opacity: 1;
+            color: var(--success);
+        }
+        
+        .auto-save-indicator i {
+            font-size: 0.875rem;
+        }
+        
+        .slide-panel-close {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+        }
+        
+        .slide-panel-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        .slide-panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        
+        .slide-panel-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            background: var(--bg-secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 91, 147, 0.1);
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9375rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 91, 147, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .task-card.hidden {
+            display: none;
+        }
+
+        @media (max-width: 1200px) {
+    .slide-panel {
+        width: 60vw;
+    }
+}
+
+@media (max-width: 1024px) {
+    .slide-panel {
+        width: 75vw;
+    }
+}
+
+@media (max-width: 768px) {
+    .slide-panel {
+        width: 90vw;
+    }
+}
+
+@media (max-width: 480px) {
+    .slide-panel {
+        width: 100vw;
+    }
+}
+
+@keyframes highlight-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* 📊 Estilos para Vista 5: Distribución de Tareas */
+.analytics-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+}
+
+.analytics-header {
+    margin-bottom: 1.5rem;
+}
+
+.analytics-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.analytics-title i {
+    color: var(--primary);
+    font-size: 1.125rem;
+}
+
+.analytics-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.distribucion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.distribucion-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.distribucion-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    border-color: var(--primary);
+}
+
+.distribucion-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.materia-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.materia-emoji {
+    font-size: 1.5rem;
+}
+
+.materia-nombre {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.materia-codigo {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.distribucion-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stat-value.highlight {
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 50px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    border-radius: 50px;
+    transition: width 0.6s ease;
+}
+
+.porcentaje-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(79, 91, 147, 0.1);
+    color: var(--primary);
+}
+
+.tasa-completitud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    margin-top: 0.75rem;
+}
+
+.tasa-completitud-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.tasa-completitud-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.tasa-completitud-value.high {
+    color: var(--success);
+}
+
+.tasa-completitud-value.medium {
+    color: var(--warning);
+}
+
+.tasa-completitud-value.low {
+    color: var(--danger);
+}
+
+.estado-prioridad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.estado-prioridad-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.estado-prioridad-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.estado-prioridad-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+}
+
+.estado-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.estado-nombre {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.prioridad-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.estado-prioridad-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+}
+
+.stat-item-label {
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stat-item-value {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 1.125rem;
+}
+
+.stat-item-value.danger {
+    color: var(--danger);
+}
+
+.stat-item-value.warning {
+    color: var(--warning);
+}
+
+.estado-badge {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.estado-badge.sin-empezar {
+    background: #EF4444;
+}
+
+.estado-badge.en-progreso {
+    background: #F59E0B;
+}
+
+.estado-badge.listo {
+    background: #10B981;
+}
+
+.empty-state-message {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+
+.progreso-semanal-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    margin-top: 2rem;
+}
+
+.semana-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.semana-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    border-color: var(--primary);
+}
+
+.semana-card.semana-actual {
+    border: 2px solid var(--primary);
+    background: linear-gradient(135deg, rgba(79, 91, 147, 0.05), rgba(79, 91, 147, 0.02));
+}
+
+.semana-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+}
+
+.semana-fechas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.semana-numero {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.semana-rango {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.evaluacion-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.evaluacion-badge.excelente {
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: white;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.evaluacion-badge.muy-bien {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    color: white;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+.evaluacion-badge.bien {
+    background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+    color: white;
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+}
+
+.evaluacion-badge.bajo {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: white;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.evaluacion-badge.muy-bajo {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    color: white;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.semana-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.semana-stat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+}
+
+.semana-stat-label {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.semana-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.semana-stat-value.materias {
+    color: #8B5CF6;
+}
+
+.badge-actual {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    background: var(--primary);
+    color: white;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(79, 91, 147, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(79, 91, 147, 0);
+    }
+}
+
+.progreso-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                Nexus Study
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Inicio</a></li>
+                    <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="/notes" class="nav-link">Apuntes</a></li>
+                    <li><a href="/subjects" class="nav-link">Materias</a></li>
+                    <li><a href="/tasks" class="nav-link active">Tareas</a></li>
+                    <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                    <li><a href="/games" class="nav-link">Juegos</a></li>
+                    <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                </ul>
+            </nav>
+            <!-- Menú de Usuario  -->
+<% if (user) { %>
+<div class="user-menu-container">
+    <button class="user-menu-btn" id="userMenuBtn">
+        <div class="user-avatar">
+            <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+        </div>
+        <i class="fas fa-chevron-down"></i>
+    </button>
+    
+    <div class="user-menu-dropdown" id="userMenuDropdown">
+        <div class="user-menu-header">
+            <div class="user-info">
+                <div class="user-avatar-large">
+                    <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                </div>
+                <div class="user-details">
+                    <p class="user-name"><%= user.email %></p>
+                    <p class="user-role">Estudiante</p>
+                </div>
+            </div>
+        </div>
+        <div class="user-menu-divider"></div>
+        <a href="/logout" class="user-menu-item logout">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Cerrar Sesión</span>
+        </a>
+    </div>
+</div>
+<% } %>
+        </div>
+    </header>
+    
+    <div class="tasks-layout">
+        <aside class="tasks-sidebar">
+            <button class="new-task-btn" id="newTaskBtn">
+                <i class="fas fa-plus"></i>
+                Nueva Tarea
+            </button>
+            
+            
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Filtrar por Estado</div>
+                <div class="filter-item active" data-filter="all">
+                    <i class="fas fa-list"></i>
+                    <span>Todas</span>
+                    <span class="filter-count"><%= totalTasks %></span>
+                </div>
+                <div class="filter-item" data-filter="sin-empezar">
+                    <i class="fas fa-circle" style="color: var(--danger); font-size: 0.5rem;"></i>
+                    <span>Sin empezar</span>
+                    <span class="filter-count"><%= sinEmpezarCount %></span>
+                </div>
+                <div class="filter-item" data-filter="en-progreso">
+                    <i class="fas fa-circle" style="color: var(--warning); font-size: 0.5rem;"></i>
+                    <span>En progreso</span>
+                    <span class="filter-count"><%= enProgresoCount %></span>
+                </div>
+                <div class="filter-item" data-filter="listo">
+                    <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                    <span>Listo</span>
+                    <span class="filter-count"><%= completedCount %></span>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+    <div class="sidebar-section-title">Vista Inteligente</div>
+    <div class="filter-item" data-filter="vista-urgentes" id="filterVistaUrgentes">
+        <i class="fas fa-bolt" style="color: #F59E0B;"></i>
+        <span>Tareas Urgentes</span>
+        <span class="filter-count">0</span>
+    </div>
+</div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Por Materia</div>
+                <% if (subjects && subjects.length > 0) {
+                    subjects.forEach(subject => { %>
+                <div class="filter-item" data-filter="materia" data-materia-id="<%= subject.id %>">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: <%= subject.color %>;"></div>
+                    <span><%= subject.nombre %></span>
+                    <span class="filter-count"><%= subject.total_tareas || 0 %></span>
+                </div>
+                <% }); } %>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Por Prioridad</div>
+                <div class="filter-item" data-filter="prioridad" data-prioridad-nivel="1">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #10B981;"></div>
+                    <span>Baja</span>
+                    <span class="filter-count">0</span>
+                </div>
+                <div class="filter-item" data-filter="prioridad" data-prioridad-nivel="2">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #F59E0B;"></div>
+                    <span>Media</span>
+                    <span class="filter-count">0</span>
+                </div>
+                <div class="filter-item" data-filter="prioridad" data-prioridad-nivel="3">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #EF4444;"></div>
+                    <span>Alta</span>
+                    <span class="filter-count">0</span>
+                </div>
+                <div class="filter-item" data-filter="prioridad" data-prioridad-nivel="4">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #DC2626;"></div>
+                    <span>Crítica</span>
+                    <span class="filter-count">0</span>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="tasks-main">
+            <div class="tasks-header">
+                <h1 class="tasks-title">
+                    <i class="fas fa-tasks"></i>
+                    Mis Tareas
+                </h1>
+                <p class="tasks-subtitle">Gestiona tus entregas y mantente al día con tus responsabilidades</p>
+            </div>
+
+            
+            <div class="tasks-container" id="tasksContainer">
+                <% if (tareas && tareas.length > 0) { %>
+                    <% tareas.forEach(function(tarea) { %>
+                        <%
+                        const today = new Date();
+today.setHours(0, 0, 0, 0);
+const dueDate = new Date(tarea.fecha_vencimiento);
+dueDate.setHours(0, 0, 0, 0);
+const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+
+let urgencyClass = 'normal';
+let urgencyText = 'Próxima semana';
+
+if (diffDays < 0) {
+    // Tareas vencidas
+    urgencyClass = 'urgent';
+    const diasVencidos = Math.abs(diffDays);
+    if (diasVencidos === 1) {
+        urgencyText = 'ayer';
+    } else {
+        urgencyText = `hace ${diasVencidos} días`;
+    }
+} else if (diffDays === 0) {
+    urgencyClass = 'urgent';
+    urgencyText = 'hoy';
+} else if (diffDays === 1) {
+    urgencyClass = 'urgent';
+    urgencyText = 'mañana';
+} else if (diffDays === 2) {
+    urgencyClass = 'urgent';
+    urgencyText = 'en 2 días';
+} else if (diffDays === 3) {
+    urgencyClass = 'soon';
+    urgencyText = 'en 3 días';
+} else if (diffDays === 4) {
+    urgencyClass = 'soon';
+    urgencyText = 'en 4 días';
+} else if (diffDays === 5) {
+    urgencyClass = 'soon';
+    urgencyText = 'en 5 días';
+} else if (diffDays === 6) {
+    urgencyClass = 'soon';
+    urgencyText = 'en 6 días';
+} else if (diffDays === 7) {
+    urgencyClass = 'normal';
+    urgencyText = 'esta semana';
+} else if (diffDays <= 14) {
+    urgencyClass = 'normal';
+    urgencyText = 'próxima semana';
+} else if (diffDays <= 21) {
+    urgencyClass = 'normal';
+    urgencyText = 'en 2 semanas';
+} else if (diffDays <= 28) {
+    urgencyClass = 'normal';
+    urgencyText = 'en 3 semanas';
+} else if (diffDays <= 60) {
+    urgencyClass = 'normal';
+    const semanas = Math.ceil(diffDays / 7);
+    urgencyText = `en ${semanas} semanas`;
+} else {
+    urgencyClass = 'normal';
+    const meses = Math.ceil(diffDays / 30);
+    urgencyText = meses === 1 ? 'próximo mes' : `en ${meses} meses`;
+}
+                        
+                        const taskId = tarea.id;
+                        const taskChecked = tarea.completada ? 'checked' : '';
+                        const taskTitle = tarea.titulo;
+                        const taskSubject = tarea.materia_nombre || 'Sin materia';
+                        const estadoNombre = (tarea.estado_nombre || 'sin-empezar').toLowerCase().replace(/ /g, '-');
+                        const completedClass = tarea.completada ? 'completed' : '';
+                        %>
+                        <div class="task-card <%= completedClass %>" 
+     data-task-id="<%= taskId %>" 
+     data-estado="<%= estadoNombre %>"
+     data-materia-id="<%= tarea.materia_id %>"
+     data-prioridad-nivel="<%= tarea.prioridad_nivel || 2 %>"
+     data-prioridad-id="<%= tarea.prioridad_id || 2 %>">
+                            <input type="checkbox" 
+                                   class="task-checkbox" 
+                                   data-task-id="<%= taskId %>" 
+                                   <%= taskChecked %>>
+                            <div class="task-content-wrapper">
+                                <h3 class="task-title"><%= taskTitle %></h3>
+                                <div class="task-meta">
+                                    <span class="task-due-date <%= urgencyClass %>">
+                                        <i class="fas fa-clock"></i>
+                                        Vence: <%= urgencyText %>
+                                    </span>
+                                    <span class="task-subject-badge" style="background: <%= tarea.color || '#4f5b93' %>;">
+                                <%= taskSubject %>
+                                </span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="task-action-btn" 
+                                onclick="event.stopPropagation(); openTaskPanel(<%= taskId %>)">
+                                Abrir
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                            </div>
+
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                        <i class="fas fa-tasks" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <p>No hay tareas. ¡Crea tu primera tarea!</p>
+                    </div>
+                <% } %>
+            </div>
+            <!-- 📊 NUEVA SECCIÓN: Distribución de Tareas por Materia -->
+<div class="analytics-section" id="distribucionTareasSection" style="margin-bottom: 2rem;">
+    <div class="analytics-header">
+        <h3 class="analytics-title">
+            <i class="fas fa-chart-pie"></i>
+            Distribución de Tareas por Materia
+        </h3>
+        <p class="analytics-subtitle">Análisis de tus tareas organizadas por materia</p>
+    </div>
+    
+    <div class="distribucion-grid" id="distribucionGrid">
+        <!-- Se llenará dinámicamente -->
+    </div>
+    
+    <div id="noDistribucionData" style="display: none; text-align: center; padding: 2rem; color: var(--text-secondary);">
+        <i class="fas fa-chart-pie" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+        <p>No hay datos de distribución disponibles</p>
+    </div>
+</div>
+
+<!-- 📊 VISTA 6: Tareas por Estado y Prioridad -->
+<div class="analytics-section" id="tareasEstadoSection" style="margin-bottom: 2rem;">
+    <div class="analytics-header">
+        <h3 class="analytics-title">
+            <i class="fas fa-table"></i>
+            Matriz de Tareas por Estado y Prioridad
+        </h3>
+        <p class="analytics-subtitle">Visualiza cómo se distribuyen tus tareas según su estado y nivel de prioridad</p>
+    </div>
+    
+    <div class="estado-prioridad-grid" id="estadoPrioridadGrid">
+        <!-- Se llenará dinámicamente -->
+    </div>
+    
+    <div id="noEstadoPrioridadData" style="display: none; text-align: center; padding: 2rem; color: var(--text-secondary);">
+        <i class="fas fa-table" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+        <p>No hay datos de estado y prioridad disponibles</p>
+    </div>
+</div>
+        <!-- 📊 VISTA 10: Progreso Semanal de Tareas -->
+<div class="progreso-semanal-section" id="progresoSemanalSection">
+    <div class="analytics-header">
+        <h3 class="analytics-title">
+            <i class="fas fa-chart-line"></i>
+            Progreso Semanal de Tareas
+        </h3>
+        <p class="analytics-subtitle">Historial de tareas completadas por semana (últimas 12 semanas)</p>
+    </div>
+    
+    <div class="progreso-grid" id="progresoSemanalGrid">
+        <!-- Se llenará dinámicamente -->
+    </div>
+    
+    <div id="noProgresoSemanalData" style="display: none; text-align: center; padding: 2rem; color: var(--text-secondary);">
+        <i class="fas fa-chart-line" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+        <p>No hay datos de progreso semanal disponibles</p>
+    </div>
+</div>
+        </main>
+    </div>
+
+    <div class="slide-panel-overlay" id="slidePanelOverlay"></div>
+    <div class="slide-panel" id="slidePanel">
+        <div class="slide-panel-header">
+            <h2 class="slide-panel-title" id="panelTitle">Nueva Tarea</h2>
+            <div class="auto-save-indicator" id="autoSaveIndicator">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <span id="autoSaveText">Guardando...</span>
+            </div>
+            <button class="slide-panel-close" id="closePanelBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="slide-panel-content">
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                
+                <div class="form-group">
+                    <label class="form-label" for="taskTitle">Título</label>
+                    <input type="text" id="taskTitle" class="form-input" placeholder="Nombre de la tarea" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="taskDescription">Descripción</label>
+                    <textarea id="taskDescription" class="form-textarea" placeholder="Agrega detalles sobre esta tarea..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="taskSubject">Materia</label>
+                    <select id="taskSubject" class="form-select">
+                        <option value="">Sin materia</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="taskDueDate">Fecha de vencimiento</label>
+                    <input type="date" id="taskDueDate" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+    <label class="form-label" for="taskEstado">Estado</label>
+    <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+        <div style="flex: 1;">
+            <select id="taskEstado" class="form-select" required>
+                <option value="">Seleccionar estado...</option>
+            </select>
+        </div>
+        <button type="button" 
+                class="btn btn-secondary" 
+                onclick="mostrarFormularioNuevoEstado()" 
+                style="padding: 0.5rem 1rem; white-space: nowrap;">
+            <i class="fas fa-plus"></i> Nuevo
+        </button>
+        <!-- Botón de eliminar estado (solo visible para estados personalizados) -->
+        <button type="button" 
+                id="btnEliminarEstado" 
+                class="btn btn-danger" 
+                onclick="eliminarEstadoSeleccionado()"
+                title="Eliminar estado personalizado"
+                style="display: none; padding: 0.5rem 1rem;">
+            <i class="fas fa-trash"></i>
+        </button>
+    </div>
+    
+    <!-- Formulario inline para crear nuevo estado -->
+    <div id="nuevoEstadoForm" style="display: none; margin-top: 0.5rem; padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+            <input type="text" 
+                   id="nuevoEstadoNombre" 
+                   class="form-input" 
+                   placeholder="Nombre del nuevo estado" 
+                   style="margin-bottom: 0.5rem;">
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-primary" onclick="crearNuevoEstado()">
+                <i class="fas fa-check"></i> Guardar
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="cancelarNuevoEstado()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="form-label" for="taskPrioridad">Prioridad</label>
+    <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+        <div style="flex: 1;">
+            <select id="taskPrioridad" class="form-select" required>
+                <option value="">Seleccionar prioridad...</option>
+            </select>
+        </div>
+        <button type="button" 
+                class="btn btn-secondary" 
+                onclick="mostrarFormularioNuevaPrioridad()" 
+                style="padding: 0.5rem 1rem; white-space: nowrap;">
+            <i class="fas fa-plus"></i> Nueva
+        </button>
+        <!-- ✅ Botón de eliminar prioridad (solo visible para prioridades personalizadas) -->
+        <button type="button" 
+                id="btnEliminarPrioridad" 
+                class="btn btn-danger" 
+                onclick="eliminarPrioridadSeleccionada()"
+                title="Eliminar prioridad personalizada"
+                style="display: none; padding: 0.5rem 1rem;">
+            <i class="fas fa-trash"></i>
+        </button>
+    </div>
+    
+    <!-- Formulario inline para crear nueva prioridad -->
+    <div id="nuevaPrioridadForm" style="display: none; margin-top: 0.5rem; padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+            <input type="text" 
+                   id="nuevaPrioridadNombre" 
+                   class="form-input" 
+                   placeholder="Nombre de la prioridad" 
+                   style="margin-bottom: 0.5rem;">
+            <input type="color" 
+                   id="nuevaPrioridadColor" 
+                   class="form-input" 
+                   value="#6366F1" 
+                   style="margin-bottom: 0.5rem; height: 40px;">
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-primary" onclick="crearNuevaPrioridad()">
+                <i class="fas fa-check"></i> Guardar
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="cancelarNuevaPrioridad()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+            </form>
+        </div>
+        
+        <div class="slide-panel-footer">
+            <button type="button" class="btn btn-danger" id="deleteTaskBtn" style="display: none;">
+                <i class="fas fa-trash"></i> Eliminar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const slidePanel = document.getElementById('slidePanel');
+        const slidePanelOverlay = document.getElementById('slidePanelOverlay');
+        const taskForm = document.getElementById('taskForm');
+        const newTaskBtn = document.getElementById('newTaskBtn');
+        const closePanelBtn = document.getElementById('closePanelBtn');
+
+        // Variable para guardar timeout de autoguardado
+        let autoSaveTimeout = null;
+        let isNewTask = false;
+        let materiasData = []; // Cache de materias con colores
+
+        newTaskBtn.addEventListener('click', () => {
+            isNewTask = true;
+            document.getElementById('panelTitle').textContent = 'Nueva Tarea';
+            document.getElementById('deleteTaskBtn').style.display = 'none';
+            taskForm.reset();
+            document.getElementById('taskId').value = '';
+            openPanel();
+        });
+
+        function openPanel() {
+            slidePanel.classList.add('active');
+            slidePanelOverlay.classList.add('active');
+        }
+
+        function closePanel() {
+            slidePanel.classList.remove('active');
+            slidePanelOverlay.classList.remove('active');
+            isNewTask = false;
+        }
+
+        closePanelBtn.addEventListener('click', closePanel);
+        slidePanelOverlay.addEventListener('click', closePanel);
+
+        async function loadFormData() {
+    try {
+        const [materiasRes, estadosRes, prioridadesRes] = await Promise.all([
+            fetch('/api/subjects-list'),
+            fetch('/api/estados'),
+            fetch('/api/prioridades')
+        ]);
+        
+        const materias = await materiasRes.json();
+        const estados = await estadosRes.json();
+        const prioridades = await prioridadesRes.json();
+        
+        // Guardar materias en cache con sus colores
+        materiasData = materias;
+        
+        const subjectSelect = document.getElementById('taskSubject');
+        const estadoSelect = document.getElementById('taskEstado');
+        const prioridadSelect = document.getElementById('taskPrioridad');
+        
+        materias.forEach(m => {
+            const option = document.createElement('option');
+            option.value = m.id;
+            option.textContent = m.nombre;
+            option.setAttribute('data-color', m.color || '#4f5b93');
+            subjectSelect.appendChild(option);
+        });
+        
+        estados.forEach(e => {
+            const option = document.createElement('option');
+            option.value = e.id;
+            option.textContent = e.nombre;
+            
+            // Marcar si es predefinido o personalizado
+            if (e.es_predefinido) {
+                option.setAttribute('data-predefinido', 'true');
+            } else {
+                option.setAttribute('data-personalizado', 'true');
+            }
+            
+            estadoSelect.appendChild(option);
+        });
+
+       prioridades.forEach(p => {
+    const option = document.createElement('option');
+    option.value = p.id;
+    option.textContent = p.nombre;
+    
+    // ✅ CRÍTICO: Guardar el nivel como data-attribute
+    // Para predefinidas: usar p.nivel (1-4)
+    // Para personalizadas: usar p.id como nivel
+    const nivel = p.nivel !== null && p.nivel !== undefined ? p.nivel : p.id;
+    option.setAttribute('data-nivel', nivel);
+    
+    console.log(`📌 Prioridad cargada: "${p.nombre}" (id: ${p.id}, nivel: ${nivel})`);
+    
+    if (p.es_predefinida) {
+        option.setAttribute('data-predefinida', 'true');
+    } else {
+        option.setAttribute('data-personalizada', 'true');
+    }
+    prioridadSelect.appendChild(option);
+});
+        
+        // ✅ AGREGAR ESTA SECCIÓN NUEVA - Cargar estados en el sidebar
+        cargarEstadosEnSidebar(estados);
+        // Cargar prioridades en el sidebar
+cargarPrioridadesEnSidebar(prioridades);
+        
+    } catch (error) {
+        console.error('Error al cargar datos del formulario:', error);
+    }
+}
+
+        loadFormData();
+// Función para cargar estados dinámicamente en el sidebar
+function cargarEstadosEnSidebar(estados) {
+    // Buscar la sección de "Filtrar por Estado" en el sidebar
+    const sidebarSection = document.querySelector('.sidebar-section');
+    if (!sidebarSection) return;
+    
+    // Contar tareas por estado
+    const taskCards = document.querySelectorAll('.task-card');
+    const estadoCount = {};
+    
+    taskCards.forEach(card => {
+        const estado = card.getAttribute('data-estado');
+        estadoCount[estado] = (estadoCount[estado] || 0) + 1;
+    });
+    
+    // Buscar estados personalizados (no predefinidos)
+    const estadosPersonalizados = estados.filter(e => !e.es_predefinido);
+    
+    if (estadosPersonalizados.length === 0) return;
+    
+    // Agregar cada estado personalizado al sidebar
+    estadosPersonalizados.forEach(estado => {
+        // Convertir nombre del estado a formato data-estado (lowercase, guiones)
+        const estadoDataAttr = estado.nombre.toLowerCase().replace(/ /g, '-');
+        
+        // Contar cuántas tareas tienen este estado
+        const count = estadoCount[estadoDataAttr] || 0;
+        
+        // Crear el elemento del filtro
+        const filterItem = document.createElement('div');
+        filterItem.className = 'filter-item';
+        filterItem.setAttribute('data-filter', estadoDataAttr);
+        filterItem.style.cursor = 'pointer';
+        
+        // Elegir un ícono y color aleatorio para estados personalizados
+        const colores = ['#8b5cf6', '#ec4899', '#f59e0b', '#14b8a6', '#f97316'];
+        const colorAleatorio = colores[estado.id % colores.length];
+        
+        filterItem.innerHTML = `
+    <i class="fas fa-circle" style="color: ${colorAleatorio}; font-size: 0.5rem;"></i>
+    <span>${estado.nombre}</span>
+    <span class="filter-count">${count}</span>
+`;
+        
+       // Agregar evento click para filtrar
+filterItem.addEventListener('click', function() {
+    // ✅ MEJORADO: Usar querySelectorAll para obtener todos los filtros (incluyendo nuevos)
+    document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+    this.classList.add('active');
+    
+    const filterType = this.getAttribute('data-filter');
+    const taskCards = document.querySelectorAll('.task-card');
+    
+    taskCards.forEach(card => {
+        card.classList.remove('hidden');
+        const estado = card.getAttribute('data-estado');
+        if (estado !== filterType) {
+            card.classList.add('hidden');
+        }
+    });
+});
+        
+        // Insertar el filtro antes del último elemento (justo después de "Listo")
+        const ultimoFiltro = sidebarSection.querySelector('.filter-item:last-child');
+        if (ultimoFiltro) {
+            ultimoFiltro.parentNode.insertBefore(filterItem, ultimoFiltro.nextSibling);
+        } else {
+            sidebarSection.appendChild(filterItem);
+        }
+    });
+}
+
+// Función para cargar prioridades dinámicamente en el sidebar
+function cargarPrioridadesEnSidebar(prioridades) {
+    // Buscar la sección "Por Prioridad" en el sidebar
+    const prioridadSections = document.querySelectorAll('.sidebar-section');
+    let prioridadSection = null;
+    
+    prioridadSections.forEach(section => {
+        const title = section.querySelector('.sidebar-section-title');
+        if (title && title.textContent.includes('Por Prioridad')) {
+            prioridadSection = section;
+        }
+    });
+    
+    if (!prioridadSection) return;
+    
+    // Contar tareas por prioridad
+    const taskCards = document.querySelectorAll('.task-card');
+    const prioridadCount = {};
+    
+    taskCards.forEach(card => {
+        const prioridadNivel = card.getAttribute('data-prioridad-nivel');
+        if (prioridadNivel) {
+            prioridadCount[prioridadNivel] = (prioridadCount[prioridadNivel] || 0) + 1;
+        }
+    });
+    
+    // Buscar prioridades personalizadas (no predefinidas)
+    const prioridadesPersonalizadas = prioridades.filter(p => !p.es_predefinida);
+    
+    if (prioridadesPersonalizadas.length === 0) return;
+    
+    // Agregar cada prioridad personalizada al sidebar
+    prioridadesPersonalizadas.forEach(prioridad => {
+        // Usar el nivel personalizado (id de la prioridad)
+        const prioridadNivel = prioridad.nivel || prioridad.id;
+        
+        // Contar cuántas tareas tienen esta prioridad
+        const count = prioridadCount[prioridadNivel] || 0;
+        
+        // Crear el elemento del filtro
+        const filterItem = document.createElement('div');
+        filterItem.className = 'filter-item';
+        filterItem.setAttribute('data-filter', 'prioridad');
+        filterItem.setAttribute('data-prioridad-nivel', prioridadNivel);
+        filterItem.style.cursor = 'pointer';
+        
+        // Usar el color de la prioridad personalizada
+        const color = prioridad.color || '#6366F1';
+        
+        filterItem.innerHTML = `
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: ${color};"></div>
+            <span>${prioridad.nombre}</span>
+            <span class="filter-count">${count}</span>
+        `;
+        
+        // Agregar evento click para filtrar
+        filterItem.addEventListener('click', function() {
+            // Remover active de todos los filtros de prioridad
+            document.querySelectorAll('.filter-item[data-filter="prioridad"]').forEach(f => {
+                f.classList.remove('active');
+            });
+            
+            // Si ya estaba activo, desactivar (mostrar todas)
+            if (this.classList.contains('active')) {
+                this.classList.remove('active');
+                filtroPrioridadActivo = null;
+            } else {
+                this.classList.add('active');
+                filtroPrioridadActivo = prioridadNivel;
+            }
+            
+            aplicarFiltros();
+        });
+        
+        // Agregar al final de la sección
+        prioridadSection.appendChild(filterItem);
+    });
+}
+
+        async function openTaskPanel(taskId) {
+    try {
+        isNewTask = false;
+        const response = await fetch(`/api/tasks/${taskId}`);
+        const tarea = await response.json();
+        
+        document.getElementById('panelTitle').textContent = tarea.titulo;
+        document.getElementById('deleteTaskBtn').style.display = 'block';
+        document.getElementById('taskId').value = tarea.id;
+        document.getElementById('taskTitle').value = tarea.titulo;
+        document.getElementById('taskDescription').value = tarea.descripcion || '';
+        document.getElementById('taskSubject').value = tarea.materia_id || '';
+        document.getElementById('taskDueDate').value = tarea.fecha_vencimiento.split('T')[0];
+        document.getElementById('taskEstado').value = tarea.estado_id || 1;
+        
+        // ✅ CRÍTICO: Asegurar que prioridad_id se guarde correctamente
+        const prioridadId = tarea.prioridad_id || 2;
+        document.getElementById('taskPrioridad').value = prioridadId;
+        
+        console.log('✅ Tarea cargada:', {
+            id: tarea.id,
+            titulo: tarea.titulo,
+            prioridad_id: prioridadId,
+            estado_id: tarea.estado_id
+        });
+        
+        document.getElementById('taskEstado').dispatchEvent(new Event('change'));
+        document.getElementById('taskPrioridad').dispatchEvent(new Event('change'));
+        
+        openPanel();
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al cargar la tarea');
+    }
+}
+        // Función para agregar una nueva tarea al DOM sin recargar
+function agregarTareaAlDOM(tarea) {
+    const tasksContainer = document.getElementById('tasksContainer');
+    
+    // Verificar si ya existe (por si acaso)
+    const existingCard = document.querySelector(`.task-card[data-task-id="${tarea.id}"]`);
+    if (existingCard) return;
+    
+    // Calcular urgencia
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dueDate = new Date(tarea.fecha_vencimiento);
+    dueDate.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+    
+    let urgencyClass = 'normal';
+    let urgencyText = 'Próxima semana';
+    
+    if (diffDays < 0) {
+        urgencyClass = 'urgent';
+        const diasVencidos = Math.abs(diffDays);
+        urgencyText = diasVencidos === 1 ? 'Venció ayer' : `Venció hace ${diasVencidos} días`;
+    } else if (diffDays === 0) {
+        urgencyClass = 'urgent';
+        urgencyText = 'Vence hoy';
+    } else if (diffDays === 1) {
+        urgencyClass = 'urgent';
+        urgencyText = 'Vence mañana';
+    } else if (diffDays <= 4) {
+        urgencyClass = 'soon';
+        urgencyText = 'En ' + diffDays + ' días';
+    } else if (diffDays <= 7) {
+        urgencyClass = 'soon';
+        urgencyText = 'Esta semana';
+    }
+    
+    // Buscar materia en cache
+    const materia = materiasData.find(m => m.id == tarea.materia_id);
+    const materiaNombre = materia ? materia.nombre : 'Sin materia';
+    const materiaColor = materia ? materia.color : '#4f5b93';
+    
+    // Determinar estado
+    const estadoId = tarea.estado_id || 1;
+    const estadoNombre = estadoId === 1 ? 'sin-empezar' : (estadoId === 2 ? 'en-progreso' : 'listo');
+    const completedClass = tarea.completada ? 'completed' : '';
+    const checkedAttr = tarea.completada ? 'checked' : '';
+    
+    // Crear el HTML de la tarjeta
+    const taskCardHTML = `
+        <div class="task-card ${completedClass}" 
+             data-task-id="${tarea.id}" 
+             data-estado="${estadoNombre}"
+             data-estado-original="${estadoNombre}"
+             data-materia-id="${tarea.materia_id || ''}">
+            <input type="checkbox" 
+                   class="task-checkbox" 
+                   data-task-id="${tarea.id}" 
+                   ${checkedAttr}>
+            <div class="task-content-wrapper">
+                <h3 class="task-title">${tarea.titulo}</h3>
+                <div class="task-meta">
+                    <span class="task-due-date ${urgencyClass}">
+                        <i class="fas fa-clock"></i>
+                        ${urgencyText}
+                    </span>
+                    <span class="task-subject-badge" style="background: ${materiaColor};">
+                        ${materiaNombre}
+                    </span>
+                </div>
+            </div>
+            <div class="task-actions">
+                <button class="task-action-btn" 
+                        title="Abrir" 
+                        onclick="event.stopPropagation(); openTaskPanel(${tarea.id})">
+                    <i class="fas fa-pencil"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    // Insertar al inicio del contenedor
+    tasksContainer.insertAdjacentHTML('afterbegin', taskCardHTML);
+    
+    // Configurar el checkbox de la nueva tarjeta
+    const newCard = tasksContainer.querySelector(`.task-card[data-task-id="${tarea.id}"]`);
+    const checkbox = newCard.querySelector('.task-checkbox');
+    
+    checkbox.addEventListener('change', async function(e) {
+        e.stopPropagation();
+        
+        const taskId = this.getAttribute('data-task-id');
+        const isChecked = this.checked;
+        
+        try {
+            const getResponse = await fetch(`/api/tasks/${taskId}`);
+            const tareaCompleta = await getResponse.json();
+            
+            if (isChecked) {
+                const estadoActual = newCard.getAttribute('data-estado');
+                newCard.setAttribute('data-estado-original', estadoActual);
+                newCard.setAttribute('data-estado', 'listo');
+                newCard.classList.add('completed');
+                
+                await fetch(`/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        titulo: tareaCompleta.titulo,
+                        descripcion: tareaCompleta.descripcion,
+                        materia_id: tareaCompleta.materia_id,
+                        fecha_vencimiento: tareaCompleta.fecha_vencimiento.split('T')[0],
+                        estado_id: 3,
+                        completada: true
+                    })
+                });
+            } else {
+                const estadoOriginal = newCard.getAttribute('data-estado-original') || 'sin-empezar';
+                newCard.setAttribute('data-estado', estadoOriginal);
+                newCard.classList.remove('completed');
+                
+                let estadoId = 1;
+                if (estadoOriginal === 'en-progreso') estadoId = 2;
+                if (estadoOriginal === 'listo') estadoId = 3;
+                
+                await fetch(`/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        titulo: tareaCompleta.titulo,
+                        descripcion: tareaCompleta.descripcion,
+                        materia_id: tareaCompleta.materia_id,
+                        fecha_vencimiento: tareaCompleta.fecha_vencimiento.split('T')[0],
+                        estado_id: estadoId,
+                        completada: false
+                    })
+                });
+            }
+            
+            actualizarContadores();
+            
+        } catch (error) {
+            console.error('Error:', error);
+            this.checked = !isChecked;
+            newCard.classList.toggle('completed');
+            alert('Error al actualizar la tarea');
+        }
+    });
+}
+// ✅ Recargar distribución después de agregar tarea
+cargarDistribucionTareas();
+
+        // AUTOGUARDADO: Función para guardar automáticamente
+        async function autoSaveTask() {
+            const taskId = document.getElementById('taskId').value;
+            const indicator = document.getElementById('autoSaveIndicator');
+            const indicatorText = document.getElementById('autoSaveText');
+            const indicatorIcon = indicator.querySelector('i');
+            
+            // Si es nueva tarea y no tiene título, no guardar
+            if (isNewTask && !document.getElementById('taskTitle').value.trim()) {
+                return;
+            }
+            
+            // Mostrar indicador de "Guardando..."
+            indicator.classList.remove('saved');
+            indicator.classList.add('saving');
+            indicatorIcon.className = 'fas fa-circle-notch fa-spin';
+            indicatorText.textContent = 'Guardando...';
+            
+          const estadoId = parseInt(document.getElementById('taskEstado').value) || 1;
+
+// ✅ CRÍTICO: Asegurar que prioridad_id NUNCA sea undefined
+const prioridadSelect = document.getElementById('taskPrioridad');
+let prioridadId = parseInt(prioridadSelect.value);
+
+// Si no hay prioridad seleccionada, usar 2 (Media) como default
+if (!prioridadId || isNaN(prioridadId)) {
+    prioridadId = 2;
+    prioridadSelect.value = 2; // Actualizar el select visualmente
+}
+
+const data = {
+    titulo: document.getElementById('taskTitle').value || 'Sin título',
+    descripcion: document.getElementById('taskDescription').value,
+    materia_id: document.getElementById('taskSubject').value || null,
+    fecha_vencimiento: document.getElementById('taskDueDate').value || new Date().toISOString().split('T')[0],
+    estado_id: estadoId,
+    prioridad_id: prioridadId, // ✅ Garantizado que es un número válido
+    completada: estadoId === 3
+};
+            
+            try {
+                let url, method;
+                
+                if (isNewTask || !taskId) {
+                    // Crear nueva tarea
+                    url = '/api/tasks';
+                    method = 'POST';
+                } else {
+                    // Actualizar tarea existente
+                    url = `/api/tasks/${taskId}`;
+                    method = 'PUT';
+                }
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Mostrar indicador de "Guardado"
+                    indicator.classList.remove('saving');
+                    indicator.classList.add('saved');
+                    indicatorIcon.className = 'fas fa-check-circle';
+                    indicatorText.textContent = 'Guardado';
+                    
+                    // Ocultar indicador después de 2 segundos
+                    setTimeout(() => {
+                        indicator.classList.remove('saved');
+                    }, 2000);
+                    
+                    // Si era nueva tarea, ahora tiene ID
+                    if (isNewTask && result.tarea && result.tarea.id) {
+                    document.getElementById('taskId').value = result.tarea.id;
+                    isNewTask = false;
+                    document.getElementById('deleteTaskBtn').style.display = 'block';
+    
+                    // Agregar la nueva tarea al DOM sin recargar
+                    agregarTareaAlDOM(result.tarea);
+    
+                    // Actualizar contadores
+                    actualizarContadores();
+                    }else if (!isNewTask) {
+                        // Actualizar la tarjeta en el DOM sin recargar
+                        const taskCard = document.querySelector(`.task-card[data-task-id="${taskId}"]`);
+                        if (taskCard) {
+                            const titleElement = taskCard.querySelector('.task-title');
+                            if (titleElement) titleElement.textContent = data.titulo;
+                            
+                            // Actualizar estado visual
+                            const estadoNombre = estadoId === 1 ? 'sin-empezar' : (estadoId === 2 ? 'en-progreso' : 'listo');
+                            taskCard.setAttribute('data-estado', estadoNombre);
+
+                            // Actualizar data-estado-original cuando se guarda
+                            taskCard.setAttribute('data-estado-original', estadoNombre);
+                            
+                            // Actualizar data-materia-id
+                            taskCard.setAttribute('data-materia-id', data.materia_id || '');
+
+// ✅ CRÍTICO: Actualizar prioridad en el DOM
+const prioridadSelect = document.getElementById('taskPrioridad');
+const selectedPrioridad = prioridadSelect.options[prioridadSelect.selectedIndex];
+const prioridadNivel = selectedPrioridad.getAttribute('data-nivel');
+
+console.log('🔄 Actualizando prioridad en DOM:', {
+    prioridad_id: data.prioridad_id,
+    prioridad_nivel: prioridadNivel
+});
+
+taskCard.setAttribute('data-prioridad-id', data.prioridad_id);
+taskCard.setAttribute('data-prioridad-nivel', prioridadNivel);
+                            
+                            // Actualizar badge de materia
+                            const subjectBadge = taskCard.querySelector('.task-subject-badge');
+                            if (subjectBadge) {
+                                if (data.materia_id) {
+                                    // Buscar la materia en el cache
+                                    const materia = materiasData.find(m => m.id == data.materia_id);
+                                    
+                                    if (materia) {
+                                        subjectBadge.textContent = materia.nombre;
+                                        subjectBadge.style.background = materia.color || '#4f5b93';
+                                    } else {
+                                        subjectBadge.textContent = 'Sin materia';
+                                        subjectBadge.style.background = '#4f5b93';
+                                    }
+                                } else {
+                                    subjectBadge.textContent = 'Sin materia';
+                                    subjectBadge.style.background = '#4f5b93';
+                                }
+                            }
+                            
+                            // Actualizar checkbox según estado
+                            const checkbox = taskCard.querySelector('.task-checkbox');
+                            if (checkbox) {
+                                checkbox.checked = (estadoId === 3);
+                            }
+                            
+                            // Actualizar clase completed
+                            if (estadoId === 3) {
+                                taskCard.classList.add('completed');
+                            } else {
+                                taskCard.classList.remove('completed');
+                            }
+                            
+                            // Guardar el estado original para el checkbox
+                            if (estadoId !== 3) {
+                                taskCard.setAttribute('data-estado-original', estadoNombre);
+                            }
+                            
+                            // Actualizar título del panel
+                            document.getElementById('panelTitle').textContent = data.titulo;
+                            
+                            // Actualizar contadores
+                            actualizarContadores();
+                        }
+                    }
+                } else {
+                    throw new Error('Error al guardar');
+                }
+            } catch (error) {
+                console.error('Error al guardar automáticamente:', error);
+                // Mostrar error
+                indicator.classList.remove('saving');
+                indicator.classList.add('saved');
+                indicatorIcon.className = 'fas fa-exclamation-circle';
+                indicatorText.textContent = 'Error';
+                indicator.style.color = 'var(--danger)';
+                
+                setTimeout(() => {
+                    indicator.classList.remove('saved');
+                    indicator.style.color = '';
+                }, 3000);
+            }
+        }
+
+        // Detectar cambios en el formulario y auto-guardar
+        function setupAutoSave() {
+            const formInputs = [
+                document.getElementById('taskTitle'),
+                document.getElementById('taskDescription'),
+                document.getElementById('taskSubject'),
+                document.getElementById('taskDueDate'),
+                document.getElementById('taskEstado'),
+                document.getElementById('taskPrioridad')
+            ];
+            
+            formInputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    // Cancelar timeout anterior
+                    if (autoSaveTimeout) {
+                        clearTimeout(autoSaveTimeout);
+                    }
+                    
+                    // Guardar después de 1 segundo de inactividad
+                    autoSaveTimeout = setTimeout(autoSaveTask, 1000);
+                });
+                
+                // Para select y date, guardar inmediatamente al cambiar
+                if (input.tagName === 'SELECT' || input.type === 'date') {
+                    input.addEventListener('change', () => {
+                        if (autoSaveTimeout) {
+                            clearTimeout(autoSaveTimeout);
+                        }
+                        autoSaveTask();
+                    });
+                }
+            });
+        }
+
+        setupAutoSave();
+
+        // Detectar cambio de estado para mostrar/ocultar botón eliminar
+document.getElementById('taskEstado').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const btnEliminar = document.getElementById('btnEliminarEstado');
+    
+    // Mostrar botón solo si es estado personalizado
+    if (selectedOption && selectedOption.getAttribute('data-personalizado') === 'true') {
+        btnEliminar.style.display = 'block';
+    } else {
+        btnEliminar.style.display = 'none';
+    }
+}); 
+
+//  Detectar cambio de prioridad para mostrar/ocultar botón eliminar
+document.getElementById('taskPrioridad').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const btnEliminar = document.getElementById('btnEliminarPrioridad');
+    
+    // Mostrar botón solo si es prioridad personalizada
+    if (selectedOption && selectedOption.getAttribute('data-personalizada') === 'true') {
+        btnEliminar.style.display = 'block';
+    } else {
+        btnEliminar.style.display = 'none';
+    }
+});
+
+        // Eliminar el evento submit del formulario (ya no se usa)
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+        });
+
+        document.getElementById('deleteTaskBtn').addEventListener('click', async function() {
+            const taskId = document.getElementById('taskId').value;
+            const taskTitle = document.getElementById('taskTitle').value;
+            
+            if (confirm(`¿Seguro que quieres eliminar la tarea "${taskTitle}"?`)) {
+                try {
+                    const response = await fetch(`/api/tasks/${taskId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        closePanel();
+                        window.location.reload();
+                    } else {
+                        alert('Error al eliminar la tarea');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error al eliminar la tarea');
+                }
+            }
+        });
+
+        // Función para actualizar contadores en el sidebar
+       function actualizarContadores() {
+    const taskCards = document.querySelectorAll('.task-card');
+    
+    let totalTasks = taskCards.length;
+    let listoCount = 0;
+    let sinEmpezarCount = 0;
+    let enProgresoCount = 0;
+    
+    const materiaCount = {};
+    const prioridadCount = {};
+    const estadoCount = {};
+    
+    taskCards.forEach(card => {
+        const estado = card.getAttribute('data-estado');
+        const materiaId = card.getAttribute('data-materia-id');
+        const prioridadNivel = card.getAttribute('data-prioridad-nivel');
+        
+        // Contar por estado
+        if (estado === 'listo') {
+            listoCount++;
+        } else if (estado === 'sin-empezar') {
+            sinEmpezarCount++;
+        } else if (estado === 'en-progreso') {
+            enProgresoCount++;
+        }
+        
+        estadoCount[estado] = (estadoCount[estado] || 0) + 1;
+        
+        // Contar por materia
+        if (materiaId) {
+            materiaCount[materiaId] = (materiaCount[materiaId] || 0) + 1;
+        }
+        
+        // ✅ Contar por prioridad
+        if (prioridadNivel) {
+            prioridadCount[prioridadNivel] = (prioridadCount[prioridadNivel] || 0) + 1;
+        }
+    });
+    
+    // Actualizar los números en el sidebar
+    document.querySelectorAll('.filter-item').forEach(filter => {
+        const filterType = filter.getAttribute('data-filter');
+        const countSpan = filter.querySelector('.filter-count');
+        
+        if (!countSpan) return;
+        
+        if (filterType === 'all') {
+            countSpan.textContent = totalTasks;
+        } else if (filterType === 'listo') {
+            countSpan.textContent = listoCount;
+        } else if (filterType === 'sin-empezar') {
+            countSpan.textContent = sinEmpezarCount;
+        } else if (filterType === 'en-progreso') {
+            countSpan.textContent = enProgresoCount;
+        } else if (filterType === 'materia') {
+            const materiaId = filter.getAttribute('data-materia-id');
+            countSpan.textContent = materiaCount[materiaId] || 0;
+         } else if (filterType === 'prioridad') {
+            // ✅ Actualizar contador de prioridad
+            const prioridadNivel = filter.getAttribute('data-prioridad-nivel');
+            countSpan.textContent = prioridadCount[prioridadNivel] || 0;
+        } else if (filterType === 'vista-urgentes') {
+            // El contador se actualiza desde el evento click del filtro
+            // No hacer nada aquí para evitar sobrescribir
+            return;
+        } else {
+            countSpan.textContent = estadoCount[filterType] || 0;
+        }
+    });
+}
+cargarDistribucionTareas();
+        // SINCRONIZACIÓN CHECKBOX ↔ ESTADO "LISTO"
+        document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+            const taskCard = checkbox.closest('.task-card');
+            // Guardar el estado original
+            const estadoInicial = taskCard.getAttribute('data-estado');
+            taskCard.setAttribute('data-estado-original', estadoInicial);
+            
+            checkbox.addEventListener('change', async function(e) {
+                e.stopPropagation();
+                
+                const taskId = this.getAttribute('data-task-id');
+                const isChecked = this.checked;
+                
+                try {
+                    // Obtener los datos completos de la tarea primero
+                    const getResponse = await fetch(`/api/tasks/${taskId}`);
+                    const tareaCompleta = await getResponse.json();
+                    
+                    if (isChecked) {
+                        // Marcar checkbox → cambiar estado a "Listo" (id=3)
+                        const estadoActual = taskCard.getAttribute('data-estado');
+                        taskCard.setAttribute('data-estado-original', estadoActual);
+                        taskCard.setAttribute('data-estado', 'listo');
+                        taskCard.classList.add('completed');
+                        
+                        // Actualizar en BD
+                        const response = await fetch(`/api/tasks/${taskId}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                titulo: tareaCompleta.titulo,
+                                descripcion: tareaCompleta.descripcion,
+                                materia_id: tareaCompleta.materia_id,
+                                fecha_vencimiento: tareaCompleta.fecha_vencimiento.split('T')[0],
+                                estado_id: 3, // Listo
+                                completada: true
+                            })
+                        });
+                        
+                        if (!response.ok) throw new Error('Error al actualizar');
+                        
+                    } else {
+                        // Desmarcar checkbox → volver al estado anterior
+                        const estadoOriginal = taskCard.getAttribute('data-estado-original') || 'sin-empezar';
+                        taskCard.setAttribute('data-estado', estadoOriginal);
+                        taskCard.classList.remove('completed');
+                        
+                        // Determinar el estado_id basado en el nombre
+                        let estadoId = 1; // Sin empezar por defecto
+                        if (estadoOriginal === 'en-progreso') estadoId = 2;
+                        if (estadoOriginal === 'listo') estadoId = 3;
+                        
+                        // Actualizar en BD
+                        const response = await fetch(`/api/tasks/${taskId}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                titulo: tareaCompleta.titulo,
+                                descripcion: tareaCompleta.descripcion,
+                                materia_id: tareaCompleta.materia_id,
+                                fecha_vencimiento: tareaCompleta.fecha_vencimiento.split('T')[0],
+                                estado_id: estadoId,
+                                completada: false
+                            })
+                        });
+                        
+                        if (!response.ok) throw new Error('Error al actualizar');
+                    }
+                    
+                    // Actualizar contadores visualmente SIN recargar página
+                    actualizarContadores();
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    // Revertir cambios visuales en caso de error
+                    this.checked = !isChecked;
+                    taskCard.classList.toggle('completed');
+                    alert('Error al actualizar la tarea');
+                }
+            });
+        });
+
+        // SINCRONIZACIÓN ESTADO "LISTO" → CHECKBOX (cuando se cambia desde el formulario)
+        const estadoSelect = document.getElementById('taskEstado');
+        estadoSelect.addEventListener('change', function() {
+            const taskId = document.getElementById('taskId').value;
+            if (!taskId) return; // Solo aplica al editar, no al crear
+            
+            const estadoId = parseInt(this.value);
+            const taskCard = document.querySelector(`.task-card[data-task-id="${taskId}"]`);
+            const checkbox = taskCard?.querySelector('.task-checkbox');
+            
+            if (estadoId === 3) {
+                // Estado "Listo" seleccionado → marcar checkbox
+                if (checkbox) checkbox.checked = true;
+            } else {
+                // Otro estado → desmarcar checkbox
+                if (checkbox) checkbox.checked = false;
+            }
+        });
+
+        // FILTROS FUNCIONALES CON FILTROS MÚLTIPLES
+let filtroEstadoActivo = 'all'; // Estado seleccionado
+let filtroMateriaActivo = null;  // Materia seleccionada (null = todas)
+let filtroPrioridadActivo = null; // Prioridad seleccionada (null = todas)
+
+const filterItems = document.querySelectorAll('.filter-item');
+
+filterItems.forEach(item => {
+    item.addEventListener('click', function() {
+        const filterType = this.getAttribute('data-filter');
+        const materiaId = this.getAttribute('data-materia-id');
+        const prioridadNivel = this.getAttribute('data-prioridad-nivel');
+        
+        // Determinar tipo de filtro
+        if (filterType === 'materia') {
+            // Filtro de materia
+            if (this.classList.contains('active')) {
+                this.classList.remove('active');
+                filtroMateriaActivo = null;
+            } else {
+                document.querySelectorAll('.filter-item[data-filter="materia"]').forEach(f => {
+                    f.classList.remove('active');
+                });
+                this.classList.add('active');
+                filtroMateriaActivo = materiaId;
+            }
+            
+        } else if (filterType === 'prioridad') {
+            
+            // ✅ NUEVO: Filtro de prioridad
+            if (this.classList.contains('active')) {
+                this.classList.remove('active');
+                filtroPrioridadActivo = null;
+            } else {
+                document.querySelectorAll('.filter-item[data-filter="prioridad"]').forEach(f => {
+                    f.classList.remove('active');
+                });
+                this.classList.add('active');
+                filtroPrioridadActivo = prioridadNivel;
+            }
+            
+        } else {
+            // Filtro de estado
+            if (this.classList.contains('active') && filterType !== 'all') {
+                this.classList.remove('active');
+                filtroEstadoActivo = 'all';
+                
+                const todasItem = document.querySelector('.filter-item[data-filter="all"]');
+                if (todasItem) {
+                    todasItem.classList.add('active');
+                }
+            } else {
+                document.querySelectorAll('.filter-item:not([data-filter="materia"]):not([data-filter="prioridad"])').forEach(f => {
+                    f.classList.remove('active');
+                });
+                this.classList.add('active');
+                filtroEstadoActivo = filterType;
+            }
+        }
+        
+        // Aplicar filtros y actualizar indicador
+        aplicarFiltros();
+    });
+});
+
+// Función para aplicar filtros combinados
+function aplicarFiltros() {
+    const taskCards = document.querySelectorAll('.task-card');
+    
+    taskCards.forEach(card => {
+        let mostrar = true;
+        
+        // Filtro por estado
+        if (filtroEstadoActivo !== 'all') {
+            const estadoCard = card.getAttribute('data-estado');
+            if (estadoCard !== filtroEstadoActivo) {
+                mostrar = false;
+            }
+        }
+        
+        // Filtro por materia (solo si hay materia seleccionada)
+        if (filtroMateriaActivo !== null) {
+            const materiaCard = card.getAttribute('data-materia-id');
+            if (materiaCard !== filtroMateriaActivo) {
+                mostrar = false;
+            }
+        }
+        // Filtro por prioridad
+        if (filtroPrioridadActivo !== null) {
+            const prioridadCard = card.getAttribute('data-prioridad-nivel');
+            if (prioridadCard !== filtroPrioridadActivo) {
+                mostrar = false;
+            }
+        }
+        // Mostrar u ocultar
+        if (mostrar) {
+            card.classList.remove('hidden');
+        } else {
+            card.classList.add('hidden');
+        }
+    });
+}
+
+// ✅ VISTA 2: Filtro de Tareas Urgentes
+const filterVistaUrgentes = document.getElementById('filterVistaUrgentes');
+
+if (filterVistaUrgentes) {
+    filterVistaUrgentes.addEventListener('click', async function() {
+        // Desactivar otros filtros
+        document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Resetear filtros globales
+        filtroEstadoActivo = 'all';
+        filtroMateriaActivo = null;
+        filtroPrioridadActivo = null;
+        
+        try {
+            // Llamar a la API de vista
+            const response = await fetch('/api/vistas/tareas-urgentes');
+            const data = await response.json();
+            
+            if (!data.success) {
+                throw new Error(data.error);
+            }
+            
+            const tareasUrgentes = data.data;
+            const taskCards = document.querySelectorAll('.task-card');
+            
+            // Obtener IDs de tareas urgentes
+            const idsUrgentes = new Set(tareasUrgentes.map(t => t.tarea_id));
+            
+            // Ocultar todas las tareas
+            taskCards.forEach(card => card.classList.add('hidden'));
+            
+            // Mostrar y reordenar solo las tareas urgentes
+            const tasksContainer = document.getElementById('tasksContainer');
+            
+            // Crear un array de tarjetas ordenadas
+            const cardsOrdenadas = [];
+            
+            tareasUrgentes.forEach(tareaData => {
+                const card = document.querySelector(`.task-card[data-task-id="${tareaData.tarea_id}"]`);
+                if (card) {
+                    card.classList.remove('hidden');
+                    cardsOrdenadas.push(card);
+                }
+            });
+            
+            // Reordenar las tarjetas en el DOM
+            cardsOrdenadas.forEach(card => {
+                tasksContainer.appendChild(card);
+            });
+            
+            // Actualizar contador del filtro
+            const countSpan = this.querySelector('.filter-count');
+            if (countSpan) {
+                countSpan.textContent = idsUrgentes.size;
+            }
+            
+            console.log(`✅ Vista de Tareas Urgentes aplicada: ${idsUrgentes.size} tareas`);
+            
+        } catch (error) {
+            console.error('❌ Error al cargar tareas urgentes:', error);
+            alert('Error al cargar vista de tareas urgentes');
+            
+            // Revertir a "Todas" en caso de error
+            const todasFilter = document.querySelector('.filter-item[data-filter="all"]');
+            if (todasFilter) {
+                todasFilter.click();
+            }
+        }
+    });
+}
+
+
+
+         const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+    if (userMenuBtn && userMenuDropdown) {
+        userMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userMenuDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            userMenuDropdown.classList.remove('active');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                userMenuDropdown.classList.remove('active');
+            }
+        });
+    }
+
+    // Resaltar tarea si viene del recordatorio
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const highlightId = urlParams.get('highlight');
+    
+    if (highlightId) {
+        console.log('🎯 Resaltando tarea:', highlightId);
+        
+        const tareaElement = document.querySelector(`[data-task-id="${highlightId}"]`);
+        
+        if (tareaElement) {
+            tareaElement.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            tareaElement.style.animation = 'highlight-pulse 2s ease-in-out';
+            tareaElement.style.backgroundColor = '#fff9e6';
+            tareaElement.style.border = '2px solid #f39c12';
+            tareaElement.style.boxShadow = '0 4px 12px rgba(243, 156, 18, 0.3)';
+            
+            setTimeout(() => {
+                tareaElement.style.animation = '';
+                tareaElement.style.backgroundColor = '';
+                tareaElement.style.border = '';
+                tareaElement.style.boxShadow = '';
+                
+                window.history.replaceState({}, '', '/tasks');
+            }, 3000);
+        } else {
+            console.warn('⚠️ Tarea no encontrada en el DOM');
+        }
+    }
+    
+    // ✅ Inicializar contadores y filtros al cargar la página
+    actualizarContadores();
+    fetch('/api/vistas/tareas-urgentes')
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const filterVistaUrgentes = document.getElementById('filterVistaUrgentes');
+            if (filterVistaUrgentes) {
+                const countSpan = filterVistaUrgentes.querySelector('.filter-count');
+                if (countSpan) {
+                    countSpan.textContent = data.data.length;
+                }
+            }
+        }
+    })
+    .catch(err => console.error('Error al cargar contador de tareas urgentes:', err));
+});
+
+// 📊 CARGAR VISTA 5: Distribución de Tareas por Materia
+async function cargarDistribucionTareas() {
+    try {
+        const response = await fetch('/api/vistas/distribucion-tareas');
+        const data = await response.json();
+        
+        if (!data.success) {
+            throw new Error(data.error);
+        }
+        
+        const distribucionData = data.data;
+        const distribucionGrid = document.getElementById('distribucionGrid');
+        const noDataDiv = document.getElementById('noDistribucionData');
+        
+        if (!distribucionData || distribucionData.length === 0) {
+            distribucionGrid.style.display = 'none';
+            noDataDiv.style.display = 'block';
+            return;
+        }
+        
+        distribucionGrid.style.display = 'grid';
+        noDataDiv.style.display = 'none';
+        
+        // Generar tarjetas
+        distribucionGrid.innerHTML = distribucionData.map(materia => {
+            // Determinar color de tasa de completitud
+            let tasaClass = 'low';
+            const tasa = parseFloat(materia.tasa_completitud) || 0;
+            
+            if (tasa >= 70) {
+                tasaClass = 'high';
+            } else if (tasa >= 40) {
+                tasaClass = 'medium';
+            }
+            
+            return `
+                <div class="distribucion-card">
+                    <div class="distribucion-card-header">
+                        <div class="materia-info">
+                            <span class="materia-emoji">${materia.emoji || '📚'}</span>
+                            <div>
+                                <div class="materia-nombre">${materia.materia}</div>
+                                ${materia.codigo ? `<div class="materia-codigo">${materia.codigo}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="porcentaje-badge">
+                            ${materia.porcentaje_tareas || 0}% del total
+                        </div>
+                    </div>
+                    
+                    <div class="distribucion-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="fas fa-tasks" style="color: var(--primary);"></i>
+                                Total de tareas
+                            </span>
+                            <span class="stat-value highlight">${materia.numero_tareas || 0}</span>
+                        </div>
+                        
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                Completadas
+                            </span>
+                            <span class="stat-value">${materia.tareas_completadas || 0}</span>
+                        </div>
+                        
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="fas fa-clock" style="color: var(--warning);"></i>
+                                Pendientes
+                            </span>
+                            <span class="stat-value">${materia.tareas_pendientes || 0}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${tasa}%; background: ${materia.color || 'var(--primary)'}"></div>
+                    </div>
+                    
+                    <div class="tasa-completitud">
+                        <span class="tasa-completitud-label">Tasa de completitud</span>
+                        <span class="tasa-completitud-value ${tasaClass}">${tasa.toFixed(0)}%</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        console.log('✅ Vista de Distribución de Tareas cargada:', distribucionData.length, 'materias');
+        
+    } catch (error) {
+        console.error('❌ Error al cargar distribución de tareas:', error);
+        document.getElementById('distribucionGrid').style.display = 'none';
+        document.getElementById('noDistribucionData').style.display = 'block';
+    }
+}
+
+// 📊 CARGAR VISTA 6: Tareas por Estado y Prioridad
+async function cargarTareasPorEstado() {
+    try {
+        const response = await fetch('/api/vistas/tareas-por-estado');
+        const data = await response.json();
+        
+        if (!data.success) {
+            throw new Error(data.error);
+        }
+        
+        const estadoPrioridadData = data.data;
+        const estadoPrioridadGrid = document.getElementById('estadoPrioridadGrid');
+        const noDataDiv = document.getElementById('noEstadoPrioridadData');
+        
+        if (!estadoPrioridadData || estadoPrioridadData.length === 0) {
+            estadoPrioridadGrid.style.display = 'none';
+            noDataDiv.style.display = 'block';
+            return;
+        }
+        
+        estadoPrioridadGrid.style.display = 'grid';
+        noDataDiv.style.display = 'none';
+        
+        // Generar tarjetas
+        estadoPrioridadGrid.innerHTML = estadoPrioridadData.map(item => {
+            // Determinar clase de estado para badge
+            let estadoClass = 'sin-empezar';
+            const estadoLower = item.estado.toLowerCase().replace(/ /g, '-');
+            
+            if (estadoLower.includes('progreso')) {
+                estadoClass = 'en-progreso';
+            } else if (estadoLower.includes('listo') || estadoLower.includes('completado')) {
+                estadoClass = 'listo';
+            }
+            
+            // Determinar si mostrar alertas
+            const mostrarVencidas = item.tareas_vencidas > 0;
+            const mostrarProximas = item.tareas_proximas > 0;
+            
+            return `
+                <div class="estado-prioridad-card">
+                    <div class="estado-prioridad-header">
+                        <div class="estado-info">
+                            <span class="estado-badge ${estadoClass}"></span>
+                            <span class="estado-nombre">${item.estado}</span>
+                        </div>
+                        <div class="prioridad-badge" style="background: ${item.color_prioridad || '#6B7280'};">
+                            ${item.prioridad}
+                        </div>
+                    </div>
+                    
+                    <div class="estado-prioridad-stats">
+                        <div class="stat-item">
+                            <span class="stat-item-label">
+                                <i class="fas fa-tasks" style="color: var(--primary);"></i>
+                                Total
+                            </span>
+                            <span class="stat-item-value">${item.cantidad_tareas || 0}</span>
+                        </div>
+                        
+                        ${mostrarVencidas ? `
+                        <div class="stat-item">
+                            <span class="stat-item-label">
+                                <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
+                                Vencidas
+                            </span>
+                            <span class="stat-item-value danger">${item.tareas_vencidas}</span>
+                        </div>
+                        ` : ''}
+                        
+                        ${mostrarProximas ? `
+                        <div class="stat-item">
+                            <span class="stat-item-label">
+                                <i class="fas fa-clock" style="color: var(--warning);"></i>
+                                Próximas (7 días)
+                            </span>
+                            <span class="stat-item-value warning">${item.tareas_proximas}</span>
+                        </div>
+                        ` : ''}
+                        
+                        ${!mostrarVencidas && !mostrarProximas ? `
+                        <div class="empty-state-message">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                            Sin alertas
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        console.log('✅ Vista de Tareas por Estado cargada:', estadoPrioridadData.length, 'combinaciones');
+        
+    } catch (error) {
+        console.error('❌ Error al cargar tareas por estado:', error);
+        document.getElementById('estadoPrioridadGrid').style.display = 'none';
+        document.getElementById('noEstadoPrioridadData').style.display = 'block';
+    }
+}
+
+// 📊 CARGAR VISTA 10: Progreso Semanal de Tareas
+async function cargarProgresoSemanal() {
+    try {
+        const response = await fetch('/api/vistas/progreso-semanal');
+        const data = await response.json();
+        
+        if (!data.success) {
+            throw new Error(data.error);
+        }
+        
+        const progresoData = data.data;
+        const progresoGrid = document.getElementById('progresoSemanalGrid');
+        const noDataDiv = document.getElementById('noProgresoSemanalData');
+        
+        if (!progresoData || progresoData.length === 0) {
+            progresoGrid.style.display = 'none';
+            noDataDiv.style.display = 'block';
+            return;
+        }
+        
+        progresoGrid.style.display = 'grid';
+        noDataDiv.style.display = 'none';
+        
+        // Obtener la semana actual para resaltar
+        const hoy = new Date();
+        const inicioSemanaActual = new Date(hoy);
+        inicioSemanaActual.setDate(hoy.getDate() - hoy.getDay()); // Inicio de semana (domingo)
+        inicioSemanaActual.setHours(0, 0, 0, 0);
+        
+        // Generar tarjetas
+        progresoGrid.innerHTML = progresoData.map(semana => {
+            // Parsear fechas
+            const inicioSemana = new Date(semana.inicio_semana);
+            const finSemana = new Date(semana.fin_semana);
+            
+            // Verificar si es la semana actual
+            const esSemanaActual = inicioSemana.getTime() === inicioSemanaActual.getTime();
+            
+            // Formatear fechas
+            const opcionesFecha = { day: '2-digit', month: 'short' };
+            const inicioFormateado = inicioSemana.toLocaleDateString('es-ES', opcionesFecha);
+            const finFormateado = finSemana.toLocaleDateString('es-ES', opcionesFecha);
+            
+            // Determinar clase de evaluación
+            let evaluacionClass = 'muy-bajo';
+            const evaluacionText = semana.evaluacion_semana || '';
+            
+            if (evaluacionText.includes('EXCELENTE')) {
+                evaluacionClass = 'excelente';
+            } else if (evaluacionText.includes('MUY BIEN')) {
+                evaluacionClass = 'muy-bien';
+            } else if (evaluacionText.includes('BIEN')) {
+                evaluacionClass = 'bien';
+            } else if (evaluacionText.includes('BAJO')) {
+                evaluacionClass = 'bajo';
+            }
+            
+            return `
+                <div class="semana-card ${esSemanaActual ? 'semana-actual' : ''}">
+                    <div class="semana-header">
+                        <div class="semana-fechas">
+                            <span class="semana-numero">Semana ${semana.numero_semana || ''} - ${semana.año || ''}</span>
+                            <span class="semana-rango">${inicioFormateado} - ${finFormateado}</span>
+                        </div>
+                        ${esSemanaActual ? `
+                        <span class="badge-actual">
+                            <i class="fas fa-star"></i>
+                            Actual
+                        </span>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="evaluacion-badge ${evaluacionClass}">
+                        ${evaluacionText}
+                    </div>
+                    
+                    <div class="semana-stats-grid">
+                        <div class="semana-stat-item">
+                            <span class="semana-stat-label">
+                                <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                Tareas
+                            </span>
+                            <span class="semana-stat-value">${semana.tareas_completadas || 0}</span>
+                        </div>
+                        
+                        <div class="semana-stat-item">
+                            <span class="semana-stat-label">
+                                <i class="fas fa-books" style="color: #8B5CF6;"></i>
+                                Materias
+                            </span>
+                            <span class="semana-stat-value materias">${semana.materias_trabajadas || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        console.log('✅ Vista de Progreso Semanal cargada:', progresoData.length, 'semanas');
+        
+    } catch (error) {
+        console.error('❌ Error al cargar progreso semanal:', error);
+        document.getElementById('progresoSemanalGrid').style.display = 'none';
+        document.getElementById('noProgresoSemanalData').style.display = 'block';
+    }
+}
+
+// Cargar al inicio
+cargarDistribucionTareas();
+cargarTareasPorEstado(); 
+cargarProgresoSemanal();
+
+// Mostrar/ocultar formulario de nuevo estado
+function mostrarFormularioNuevoEstado() {
+    // ✅ Cerrar formulario de prioridad si está abierto
+    cancelarNuevaPrioridad();
+    
+    document.getElementById('nuevoEstadoForm').style.display = 'block';
+    document.getElementById('nuevoEstadoNombre').focus();
+}
+
+function cancelarNuevoEstado() {
+    document.getElementById('nuevoEstadoForm').style.display = 'none';
+    document.getElementById('nuevoEstadoNombre').value = '';
+}
+
+// Crear nuevo estado personalizado
+async function crearNuevoEstado() {
+    const nombre = document.getElementById('nuevoEstadoNombre').value.trim();
+    
+    if (!nombre) {
+        alert('Por favor ingresa un nombre para el estado');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/estados', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Agregar el nuevo estado al select
+            const estadoSelect = document.getElementById('taskEstado');
+            const option = document.createElement('option');
+            option.value = data.estado.id;
+            option.textContent = data.estado.nombre;
+            option.setAttribute('data-personalizado', 'true');
+            estadoSelect.appendChild(option);
+            
+            // Seleccionar el nuevo estado
+            estadoSelect.value = data.estado.id;
+            
+            // Cerrar formulario
+            cancelarNuevoEstado();
+            
+            // Mostrar botón de eliminar ya que es personalizado
+            document.getElementById('btnEliminarEstado').style.display = 'block';
+            
+            // Mostrar confirmación visual
+            const indicator = document.getElementById('autoSaveIndicator');
+            const indicatorText = document.getElementById('autoSaveText');
+            const indicatorIcon = indicator.querySelector('i');
+            
+            indicator.classList.add('saved');
+            indicatorIcon.className = 'fas fa-check-circle';
+            indicatorText.textContent = 'Estado creado';
+            
+            setTimeout(() => {
+                indicator.classList.remove('saved');
+            }, 2000);
+            // ✅ Auto-guardar después de crear el estado
+            autoSaveTask();
+            
+        } else {
+            alert(data.error || 'Error al crear el estado');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al crear el estado');
+    }
+}
+
+// Eliminar estado personalizado seleccionado
+async function eliminarEstadoSeleccionado() {
+    const estadoSelect = document.getElementById('taskEstado');
+    const estadoId = estadoSelect.value;
+    const estadoNombre = estadoSelect.options[estadoSelect.selectedIndex].text;
+    
+    if (!estadoId) {
+        alert('No hay estado seleccionado');
+        return;
+    }
+    
+    // Verificar que no sea predefinido
+    const selectedOption = estadoSelect.options[estadoSelect.selectedIndex];
+    if (selectedOption.getAttribute('data-predefinido') === 'true') {
+        alert('No puedes eliminar estados predefinidos del sistema');
+        return;
+    }
+    
+    // ❌ ELIMINAR LA CONFIRMACIÓN - eliminar directamente
+    try {
+        const response = await fetch(`/api/estados/${estadoId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Eliminar la opción del select
+            estadoSelect.remove(estadoSelect.selectedIndex);
+            
+            // Seleccionar "Sin empezar" por defecto (suele ser el primer predefinido)
+            estadoSelect.selectedIndex = 1; // Índice 1 porque 0 es "Seleccionar estado..."
+            
+            // Ocultar botón de eliminar
+            document.getElementById('btnEliminarEstado').style.display = 'none';
+            
+            // Mostrar confirmación con el indicador de autoguardado
+            const indicator = document.getElementById('autoSaveIndicator');
+            const indicatorText = document.getElementById('autoSaveText');
+            const indicatorIcon = indicator.querySelector('i');
+            
+            indicator.classList.add('saved');
+            indicatorIcon.className = 'fas fa-check-circle';
+            indicatorText.textContent = 'Estado eliminado';
+            
+            setTimeout(() => {
+                indicator.classList.remove('saved');
+            }, 2000);
+            
+        } else {
+            alert(data.error || 'Error al eliminar el estado');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al eliminar el estado: ' + error.message);
+    }
+}
+
+// Eliminar prioridad personalizada seleccionada
+async function eliminarPrioridadSeleccionada() {
+    const prioridadSelect = document.getElementById('taskPrioridad');
+    const prioridadId = prioridadSelect.value;
+    
+    if (!prioridadId) {
+        alert('No hay prioridad seleccionada');
+        return;
+    }
+    
+    // Verificar que no sea predefinida
+    const selectedOption = prioridadSelect.options[prioridadSelect.selectedIndex];
+    if (selectedOption.getAttribute('data-predefinida') === 'true') {
+        alert('No puedes eliminar prioridades predefinidas del sistema');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/prioridades/${prioridadId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Eliminar la opción del select
+            prioridadSelect.remove(prioridadSelect.selectedIndex);
+            
+            // Seleccionar "Media" por defecto (id=2)
+            const mediaOption = prioridadSelect.querySelector('option[value="2"]');
+            if (mediaOption) {
+                prioridadSelect.value = 2;
+            } else {
+                prioridadSelect.selectedIndex = 1; // Fallback
+            }
+            
+            // Ocultar botón de eliminar
+            document.getElementById('btnEliminarPrioridad').style.display = 'none';
+            
+            // Guardar cambio automáticamente
+            autoSaveTask();
+            
+            // Mostrar confirmación con el indicador de autoguardado
+            const indicator = document.getElementById('autoSaveIndicator');
+            const indicatorText = document.getElementById('autoSaveText');
+            const indicatorIcon = indicator.querySelector('i');
+            
+            indicator.classList.add('saved');
+            indicatorIcon.className = 'fas fa-check-circle';
+            indicatorText.textContent = 'Prioridad eliminada';
+            
+            setTimeout(() => {
+                indicator.classList.remove('saved');
+            }, 2000);
+            
+        } else {
+            alert(data.error || 'Error al eliminar la prioridad');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al eliminar la prioridad: ' + error.message);
+    }
+}
+
+// ========================================================
+// FUNCIONES PARA PRIORIDADES PERSONALIZADAS
+// ========================================================
+
+// Mostrar/ocultar formulario de nueva prioridad
+function mostrarFormularioNuevaPrioridad() {
+    // ✅ Cerrar formulario de estado si está abierto
+    cancelarNuevoEstado();
+    
+    document.getElementById('nuevaPrioridadForm').style.display = 'block';
+    document.getElementById('nuevaPrioridadNombre').focus();
+}
+
+function cancelarNuevaPrioridad() {
+    document.getElementById('nuevaPrioridadForm').style.display = 'none';
+    document.getElementById('nuevaPrioridadNombre').value = '';
+    document.getElementById('nuevaPrioridadColor').value = '#6366F1';
+}
+
+// Crear nueva prioridad personalizada
+async function crearNuevaPrioridad() {
+    const nombre = document.getElementById('nuevaPrioridadNombre').value.trim();
+    const color = document.getElementById('nuevaPrioridadColor').value;
+    
+    if (!nombre) {
+        alert('Por favor ingresa un nombre para la prioridad');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/prioridades', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre, color })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Agregar la nueva prioridad al select
+            const prioridadSelect = document.getElementById('taskPrioridad');
+            const option = document.createElement('option');
+            option.value = data.prioridad.id;
+            option.textContent = data.prioridad.nombre;
+            option.setAttribute('data-personalizada', 'true');
+            prioridadSelect.appendChild(option);
+            
+            // Seleccionar la nueva prioridad
+            prioridadSelect.value = data.prioridad.id;
+
+            // Disparar evento change para mostrar botón de eliminar
+            prioridadSelect.dispatchEvent(new Event('change'));
+
+            // Cerrar formulario
+            cancelarNuevaPrioridad();
+            
+            // Mostrar confirmación visual
+            const indicator = document.getElementById('autoSaveIndicator');
+            const indicatorText = document.getElementById('autoSaveText');
+            const indicatorIcon = indicator.querySelector('i');
+            
+            indicator.classList.add('saved');
+            indicatorIcon.className = 'fas fa-check-circle';
+            indicatorText.textContent = 'Prioridad creada';
+            
+            setTimeout(() => {
+                indicator.classList.remove('saved');
+            }, 2000);
+            autoSaveTask();
+            
+        } else {
+            alert(data.error || 'Error al crear la prioridad');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al crear la prioridad');
+    }
+}
+
+// Modificar loadFormData para marcar estados predefinidos (agregar después de línea 856)
+// Reemplazar las líneas 851-856 con:
+estados.forEach(e => {
+    const option = document.createElement('option');
+    option.value = e.id;
+    option.textContent = e.nombre;
+    if (e.es_predefinido) {
+        option.setAttribute('data-predefinido', 'true');
+    } else {
+        option.setAttribute('data-personalizado', 'true');
+    }
+    estadoSelect.appendChild(option);
+});
+
+
+    </script>
+    <script src="/js/session-tracker.js"></script>
+</body>
+</html>

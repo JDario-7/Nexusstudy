@@ -1,0 +1,298 @@
+/* Base */
+body {
+  text-align: center;
+  background-color: #283149;
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+}
+
+h1 {
+  font-size: 5rem;
+  color: #DBEDF3;
+  font-family: "Arvo", cursive;
+  text-shadow: 3px 0 #DA0463;
+  margin: 20px 0;
+}
+
+footer {
+  color: #DBEDF3;
+  font-family: sans-serif;
+  margin-top: 50px;
+  font-size: 0.9rem;
+}
+
+.key-hint {
+  color: #DBEDF3;
+  font-size: 1.2rem;
+  opacity: 0.8;
+  margin-top: 10px;
+}
+
+/* Sound Display */
+#sound-display {
+  height: 40px;
+  font-size: 1.5rem;
+  color: #DA0463;
+  font-weight: bold;
+  margin: 10px auto;
+  min-height: 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Controls */
+.controls {
+  margin: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.controls label,
+.controls input,
+.controls button {
+  margin: 5px;
+  vertical-align: middle;
+}
+
+#volume {
+  width: 100px;
+}
+
+.controls button {
+  padding: 8px 16px;
+  background-color: #DA0463;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+
+.controls button:hover:not(:disabled) {
+  background-color: #ff1e70;
+}
+
+.controls button:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Recording Status */
+#recording-status {
+  display: none;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #DA0463;
+  margin: 10px;
+  padding: 10px;
+  background-color: rgba(219, 237, 243, 0.1);
+  border-radius: 8px;
+  border: 2px solid #DA0463;
+}
+
+/* Challenge Display */
+#challenge-display {
+  display: none;
+  background-color: rgba(64, 75, 105, 0.8);
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 600px;
+  border: 3px solid #DA0463;
+}
+
+#challenge-sequence {
+  font-size: 1.4rem;
+  color: #DBEDF3;
+  margin-bottom: 15px;
+  font-weight: bold;
+  min-height: 30px;
+}
+
+#challenge-score,
+#challenge-level {
+  font-size: 1.2rem;
+  color: #DA0463;
+  font-weight: bold;
+  margin: 10px;
+}
+
+/* Saved Sets */
+#saved-sets {
+  max-width: 800px;
+  margin: 30px auto;
+  padding: 20px;
+  background-color: rgba(64, 75, 105, 0.3);
+  border-radius: 15px;
+}
+
+#saved-sets h3 {
+  color: #DBEDF3;
+  font-family: "Arvo", cursive;
+  margin-bottom: 20px;
+}
+
+#sets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(219, 237, 243, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #404B69;
+}
+
+.set-name {
+  color: #DBEDF3;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.set-info {
+  color: #DBEDF3;
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.saved-set button {
+  background-color: #DA0463;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  margin-left: 5px;
+  transition: background 0.3s;
+}
+
+.saved-set button:hover {
+  background-color: #ff1e70;
+}
+
+.saved-set button:last-child {
+  background-color: #ff4444;
+}
+
+.saved-set button:last-child:hover {
+  background-color: #ff6666;
+}
+
+/* Drum Buttons */
+.set {
+  margin: 5% auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  max-width: 800px;
+  padding: 0 20px;
+}
+
+.drum {
+  outline: none;
+  border: 10px solid #404B69;
+  font-size: 5rem;
+  font-family: 'Arvo', cursive;
+  line-height: 1;
+  font-weight: 900;
+  color: #DA0463;
+  text-shadow: 3px 0 #DBEDF3;
+  border-radius: 15px;
+  width: 120px;
+  height: 120px;
+  text-align: center;
+  margin: 0;
+  background-color: white;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+}
+
+.drum:hover {
+  transform: translateY(-3px);
+}
+
+.drum:active {
+  transform: translateY(2px);
+}
+
+/* Background Images */
+.w { background-image: url("/games/drumkit/images/tom1.png"); }
+.a { background-image: url("/games/drumkit/images/tom2.png"); }
+.s { background-image: url("/games/drumkit/images/tom3.png"); }
+.d { background-image: url("/games/drumkit/images/tom4.png"); }
+.j { background-image: url("/games/drumkit/images/snare.png"); }
+.k { background-image: url("/games/drumkit/images/crash.png"); }
+.l { background-image: url("/games/drumkit/images/kick.png"); }
+
+/* Pressed Effect */
+.pressed {
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.3), 0 3px 4px 0 #DBEDF3;
+  opacity: 0.6;
+  transform: translateY(4px);
+  border-color: #232a3e;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .controls {
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  #saved-sets {
+    margin: 20px 10px;
+    padding: 15px;
+  }
+  
+  .saved-set {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+  
+  .saved-set button {
+    margin: 0 5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .drum {
+    width: 90px;
+    height: 90px;
+    font-size: 3.5rem;
+  }
+  h1 { 
+    font-size: 3rem; 
+  }
+  .set { 
+    gap: 10px; 
+  }
+  
+  #challenge-display {
+    margin: 10px;
+    padding: 15px;
+  }
+  
+  #challenge-sequence {
+    font-size: 1.1rem;
+  }
+  
+  #challenge-score,
+  #challenge-level {
+    font-size: 1rem;
+  }
+}

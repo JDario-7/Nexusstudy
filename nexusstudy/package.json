@@ -1,0 +1,30 @@
+{
+  "type": "module",
+  "name": "studybuddy-frontend",
+  "version": "1.0.0",
+  "description": "StudyBuddy - Sistema de gestión de notas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
+    "cryptography-password-js": "^0.0.2",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.8",
+    "express": "^4.18.0",
+    "express-session": "^1.18.2",
+    "morgan": "^1.10.1",
+    "multer": "^2.0.2",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "passport-local": "^1.0.0",
+    "pg": "^8.16.3",
+    "rotating-file-stream": "^3.2.7"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.20"
+  }
+}

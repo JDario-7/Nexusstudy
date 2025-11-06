@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Nexus Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        /* Layout principal con sidebar */
+.flashcards-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 64px);
+    background: var(--bg-secondary);
+}
+
+.flashcards-sidebar {
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+}
+
+.flashcards-main {
+    background: var(--bg-primary);
+    padding: 2rem;
+}
+
+/* Botón principal sidebar */
+.new-flashcard-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(79, 91, 147, 0.2);
+}
+
+.new-flashcard-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 91, 147, 0.3);
+}
+
+/* Secciones sidebar */
+.sidebar-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+}
+
+.sidebar-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.filter-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.filter-item:hover {
+    background: var(--bg-primary);
+}
+
+.filter-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+.filter-count {
+    margin-left: auto;
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+/* Header principal */
+.flashcards-header {
+    margin-bottom: 2rem;
+}
+
+.flashcards-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.flashcards-title i {
+    color: var(--primary);
+}
+
+.flashcards-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.stat-content p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0.25rem 0 0 0;
+}
+
+/* Barra de búsqueda */
+.search-bar {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.search-bar i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.search-bar input {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    font-size: 0.9375rem;
+    transition: all 0.2s ease;
+}
+
+.search-bar input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 91, 147, 0.1);
+}
+
+/* Botón prominente Modo Estudio */
+.study-mode-cta {
+    margin-bottom: 2rem;
+}
+
+.study-mode-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    border: none;
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(79, 91, 147, 0.2);
+}
+
+.study-mode-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(79, 91, 147, 0.3);
+}
+
+.study-icon {
+    font-size: 3rem;
+    background: white;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.study-text {
+    flex: 1;
+    text-align: left;
+}
+
+.study-text h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+}
+
+.study-text p {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.9375rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.study-mode-btn i {
+    font-size: 1.5rem;
+    color: white;
+    transition: transform 0.3s ease;
+}
+
+.study-mode-btn:hover i {
+    transform: translateX(5px);
+}
+
+@media (max-width: 768px) {
+    .study-mode-btn {
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .study-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 2.5rem;
+    }
+    
+    .study-text h3 {
+        font-size: 1.25rem;
+    }
+}
+
+/* Grid de flashcards */
+.flashcards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.flashcard-item {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.flashcard-item:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.flashcard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+}
+
+.flashcard-subject {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    background: var(--bg-secondary);
+}
+
+.flashcard-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 0.25rem;
+    transition: transform 0.2s;
+}
+
+.icon-btn:hover {
+    transform: scale(1.2);
+}
+
+.flashcard-question {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.flashcard-answer {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    max-height: 3rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.flashcard-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.nivel-dominio {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.star {
+    color: #fbbf24;
+}
+
+.star.empty {
+    color: var(--border);
+}
+
+.next-review {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    grid-column: 1 / -1;
+}
+
+.empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+.btn-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* Modals */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--bg-primary);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-family: inherit;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-secondary {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    background: var(--bg-tertiary);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #047857;
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.alert-success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .flashcards-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .flashcards-sidebar {
+        display: none;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .flashcards-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================
+   MODO ESTUDIO
+   ============================================ */
+
+.study-screen {
+    min-height: 400px;
+}
+
+.flashcard-display {
+    perspective: 1000px;
+    margin: 2rem auto;
+    max-width: 600px;
+}
+
+.flashcard-3d {
+    width: 100%;
+    min-height: 350px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    cursor: pointer;
+}
+
+.flashcard-3d.flipped {
+    transform: rotateY(180deg);
+}
+
+.flashcard-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    min-height: 350px;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.flashcard-front {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);   
+    color: white;
+}
+
+.flashcard-back {
+     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    transform: rotateY(180deg);
+}
+
+.flashcard-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+}
+
+.flashcard-text {
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.6;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flip-hint {
+    font-size: 0.875rem;
+    opacity: 0.6;
+    margin-top: 1.5rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+}
+
+.study-progress {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+    padding: 1rem 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .flashcard-text {
+        font-size: 1.25rem;
+    }
+    
+    .flashcard-face {
+        min-height: 300px;
+        padding: 2rem;
+    }
+}
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="nav-container">
+        <a href="/" class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            Nexus Study
+        </a>
+        <nav>
+            <ul class="nav-menu">
+                <li><a href="/" class="nav-link">Inicio</a></li>
+                <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/notes" class="nav-link">Apuntes</a></li>
+                <li><a href="/subjects" class="nav-link">Materias</a></li>
+                <li><a href="/tasks" class="nav-link">Tareas</a></li>
+                <li><a href="/study-mode" class="nav-link">Modo Estudio</a></li>
+                <li><a href="/games" class="nav-link">Juegos</a></li>
+                <li><a href="/analytics" class="nav-link">Analytics</a></li>
+            </ul>
+        </nav>
+        <% if (user) { %>
+        <div class="user-menu-container">
+            <button class="user-menu-btn" id="userMenuBtn">
+                <div class="user-avatar">
+                    <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            
+            <div class="user-menu-dropdown" id="userMenuDropdown">
+                <div class="user-menu-header">
+                    <div class="user-info">
+                        <div class="user-avatar-large">
+                            <%= user.email ? user.email.charAt(0).toUpperCase() : 'U' %>
+                        </div>
+                        <div class="user-details">
+                            <p class="user-name"><%= user.email %></p>
+                            <p class="user-role">Estudiante</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-menu-divider"></div>
+                <a href="/logout" class="user-menu-item logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</header>
+
+<div class="flashcards-layout">
+    <aside class="flashcards-sidebar">
+        <button class="new-flashcard-btn" onclick="openCreateModal()">
+            <i class="fas fa-plus"></i>
+            Nueva Flashcard
+        </button>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Acciones Rápidas</div>
+            <div class="filter-item" onclick="openStudyModal()">
+                <i class="fas fa-brain" style="color: var(--success);"></i>
+                <span>Modo Estudio</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Filtrar por Nivel</div>
+            <div class="filter-item active" data-filter="all">
+                <i class="fas fa-layer-group"></i>
+                <span>Todas</span>
+                <span class="filter-count"><%= flashcards.length %></span>
+            </div>
+            <div class="filter-item" data-filter="1">
+                <i class="fas fa-star" style="color: #fbbf24;"></i>
+                <span>Nivel 1</span>
+                <span class="filter-count"><%= flashcards.filter(f => f.nivel_dominio === 1).length %></span>
+            </div>
+            <div class="filter-item" data-filter="2">
+                <i class="fas fa-star" style="color: #fbbf24;"></i>
+                <span>Nivel 2</span>
+                <span class="filter-count"><%= flashcards.filter(f => f.nivel_dominio === 2).length %></span>
+            </div>
+            <div class="filter-item" data-filter="3">
+                <i class="fas fa-star" style="color: #fbbf24;"></i>
+                <span>Nivel 3</span>
+                <span class="filter-count"><%= flashcards.filter(f => f.nivel_dominio === 3).length %></span>
+            </div>
+            <div class="filter-item" data-filter="4">
+                <i class="fas fa-star" style="color: #fbbf24;"></i>
+                <span>Nivel 4</span>
+                <span class="filter-count"><%= flashcards.filter(f => f.nivel_dominio === 4).length %></span>
+            </div>
+            <div class="filter-item" data-filter="5">
+                <i class="fas fa-star" style="color: #fbbf24;"></i>
+                <span>Nivel 5</span>
+                <span class="filter-count"><%= flashcards.filter(f => f.nivel_dominio === 5).length %></span>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Por Materia</div>
+            <div class="filter-item" data-filter-materia="all">
+                <i class="fas fa-th"></i>
+                <span>Todas</span>
+            </div>
+            <% subjects.forEach(subject => { %>
+                <div class="filter-item" data-filter-materia="<%= subject.id %>">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: <%= subject.color %>;"></div>
+                    <span><%= subject.nombre %></span>
+                </div>
+            <% }) %>
+        </div>
+    </aside>
+
+    <main class="flashcards-main">
+        <div class="flashcards-header">
+            <h1 class="flashcards-title">
+                <i class="fas fa-layer-group"></i>
+                Mis Flashcards
+            </h1>
+            <p class="flashcards-subtitle">Sistema de repaso espaciado para memorizar conceptos clave</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-content">
+                    <h3><%= stats.total_flashcards || 0 %></h3>
+                    <p>Total Flashcards</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏰</div>
+                <div class="stat-content">
+                    <h3><%= stats.pendientes_revision || 0 %></h3>
+                    <p>Pendientes Hoy</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-content">
+                    <h3><%= stats.dominadas || 0 %></h3>
+                    <p>Dominadas (5★)</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-content">
+                    <h3><%= stats.total_repasos || 0 %></h3>
+                    <p>Total Repasos</p>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Barra de búsqueda -->
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar en tus flashcards...">
+        </div>
+
+        <!-- Botón prominente Modo Estudio -->
+        <div class="study-mode-cta">
+            <button class="study-mode-btn" onclick="openStudyModal()">
+        <div class="study-icon">🧠</div>
+        <div class="study-text">
+            <h3>Modo Estudio</h3>
+            <p>Comienza a repasar tus flashcards ahora</p>
+        </div>
+        <i class="fas fa-arrow-right"></i>
+    </button>
+</div>
+
+        <!-- Grid de flashcards -->
+        <% if (flashcards.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-state-icon">🗂️</div>
+                <h3>No tienes flashcards aún</h3>
+                <p>Crea tu primera flashcard manualmente o genera varias desde tus apuntes con IA</p>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="openCreateModal()">
+                        ➕ Crear Flashcard
+                    </button>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="flashcards-grid" id="flashcardsGrid">
+                <% flashcards.forEach(flashcard => { %>
+                    <div class="flashcard-item" 
+                         data-id="<%= flashcard.id %>"
+                         data-materia="<%= flashcard.materia_id || '' %>"
+                         data-nivel="<%= flashcard.nivel_dominio %>">
+                        <div class="flashcard-header">
+                            <% if (flashcard.materia_nombre) { %>
+                                <span class="flashcard-subject" style="background-color: <%= flashcard.materia_color %>33; color: <%= flashcard.materia_color %>;">
+                                    <%= flashcard.materia_emoji %> <%= flashcard.materia_nombre %>
+                                </span>
+                            <% } else { %>
+                                <span class="flashcard-subject">
+                                    📝 General
+                                </span>
+                            <% } %>
+                            <div class="flashcard-actions">
+                                <button class="icon-btn" onclick="editFlashcard(<%= flashcard.id %>)" title="Editar">✏️</button>
+                                <button class="icon-btn" onclick="deleteFlashcard(<%= flashcard.id %>)" title="Eliminar">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="flashcard-question">
+                            <%= flashcard.pregunta %>
+                        </div>
+                        <div class="flashcard-answer">
+                            <%= flashcard.respuesta %>
+                        </div>
+                        <div class="flashcard-footer">
+                            <div class="nivel-dominio">
+                                <% for (let i = 1; i <= 5; i++) { %>
+                                    <span class="star <%= i <= flashcard.nivel_dominio ? '' : 'empty' %>">★</span>
+                                <% } %>
+                            </div>
+                            <div class="next-review">
+                                Próxima: <%= new Date(flashcard.proxima_revision).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+        <!-- ✅ NUEVA SECCIÓN: Rendimiento por Materia -->
+<% if (rendimientoPorMateria && rendimientoPorMateria.length > 0) { %>
+<div style="background: var(--bg-primary); border-radius: var(--radius-xl); padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid var(--border);">
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fas fa-chart-line" style="color: var(--primary);"></i>
+        Rendimiento por Materia
+    </h2>
+    <div style="background: var(--bg-primary); border-radius: var(--radius-xl); padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid var(--border);">
+    <div style="display: grid; gap: 0.75rem;">
+        <% rendimientoPorMateria.forEach(materia => { %>
+        <div style="background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 1rem; border: 1px solid var(--border);">
+            <!-- Header con materia -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 1.5rem;"><%= materia.emoji || '📚' %></span>
+                    <div>
+                        <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin: 0;">
+                            <%= materia.materia %>
+                        </h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">
+                            <%= materia.total_flashcards %> flashcards • Nivel promedio: 
+                            <strong style="color: var(--primary);"><%= parseFloat(materia.nivel_dominio_promedio).toFixed(1) %>/5.0</strong>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Tasa de acierto -->
+                <div style="text-align: right;">
+                    <div style="font-size: 1.75rem; font-weight: 700; color: <%= materia.tasa_acierto >= 80 ? 'var(--success)' : materia.tasa_acierto >= 60 ? 'var(--warning)' : 'var(--danger)' %>;">
+                        <%= materia.tasa_acierto ? parseFloat(materia.tasa_acierto).toFixed(0) : 0 %>%
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Tasa de Acierto</div>
+                </div>
+            </div>
+            
+            <!-- Grid de métricas -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem;">
+                <!-- Total Repasos -->
+                <div style="background: var(--bg-primary); padding: 0.75rem; border-radius: var(--radius-md); text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">
+                        <%= materia.total_repasos || 0 %>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        Total Repasos
+                    </div>
+                </div>
+                
+                <!-- Correctas -->
+                <div style="background: var(--bg-primary); padding: 0.75rem; border-radius: var(--radius-md); text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">
+                        <%= materia.total_correctas || 0 %>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        ✅ Correctas
+                    </div>
+                </div>
+                
+                <!-- Incorrectas -->
+                <div style="background: var(--bg-primary); padding: 0.75rem; border-radius: var(--radius-md); text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">
+                        <%= materia.total_incorrectas || 0 %>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        ❌ Incorrectas
+                    </div>
+                </div>
+                
+                <!-- Flashcards Dominadas -->
+                <div style="background: var(--bg-primary); padding: 0.75rem; border-radius: var(--radius-md); text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #fbbf24;">
+                        <%= materia.flashcards_dominadas || 0 %>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        ⭐ Dominadas (5★)
+                    </div>
+                </div>
+                
+                <!-- Pendientes Hoy -->
+                <div style="background: var(--bg-primary); padding: 0.75rem; border-radius: var(--radius-md); text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">
+                        <%= materia.pendientes_hoy || 0 %>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        ⏰ Pendientes Hoy
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Última revisión -->
+            <% if (materia.ultima_revision) { %>
+            <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-secondary); text-align: center;">
+                📅 Última revisión: <%= new Date(materia.ultima_revision).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+            </div>
+            <% } %>
+        </div>
+        <% }) %>
+    </div>
+</div>
+<% } %>
+    </main>
+</div>
+
+
+<!-- Modal Crear/Editar Flashcard -->
+<div class="modal" id="flashcardModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle">Nueva Flashcard</h2>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="flashcardForm">
+            <input type="hidden" id="flashcardId">
+            <div class="form-group">
+                <label>📚 Materia (opcional)</label>
+                <select id="materiaId" name="materia_id">
+                    <option value="">Sin materia</option>
+                    <% subjects.forEach(subject => { %>
+                        <option value="<%= subject.id %>"><%= subject.emoji %> <%= subject.nombre %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>❓ Pregunta *</label>
+                <textarea id="pregunta" name="pregunta" required placeholder="¿Qué quieres recordar?"></textarea>
+            </div>
+            <div class="form-group">
+                <label>✅ Respuesta *</label>
+                <textarea id="respuesta" name="respuesta" required placeholder="La respuesta correcta"></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex: 1;">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    💾 Guardar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Modal Modo Estudio -->
+<div class="modal" id="studyModal">
+    <div class="modal-content" style="max-width: 800px;">
+        <div class="modal-header">
+            <h2 class="modal-title">📚 Modo Estudio</h2>
+            <button class="close-btn" onclick="closeStudyModal()">&times;</button>
+        </div>
+        
+        <div id="studyContent">
+            <!-- Pantalla de inicio -->
+            <div id="studyStart" class="study-screen">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🧠</div>
+                    <h3 style="margin-bottom: 1rem;">¿Qué quieres estudiar?</h3>
+                    <div class="form-group">
+                        <select id="studyFilter" style="font-size: 1rem; padding: 1rem;">
+                            <option value="all">Todas las flashcards</option>
+                            <option value="pending">Solo pendientes de hoy</option>
+                            <% subjects.forEach(subject => { %>
+                                <option value="subject-<%= subject.id %>"><%= subject.emoji %> <%= subject.nombre %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="startStudySession()" style="margin-top: 1.5rem; font-size: 1.1rem; padding: 1rem 2rem;">
+                        🚀 Comenzar Estudio
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pantalla de estudio -->
+            <div id="studySession" class="study-screen" style="display: none;">
+                <div class="study-progress" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                        <span id="studyCounter">0 / 0</span>
+                        <span id="studyScore">✅ 0 | ⚠️ 0 | ❌ 0</span>
+                    </div>
+                    <div style="background: var(--bg-secondary); height: 8px; border-radius: 20px; overflow: hidden;">
+                        <div id="studyProgressBar" style="background: linear-gradient(90deg, var(--primary), var(--success)); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+
+                <div id="flashcardDisplay" class="flashcard-display">
+                    <div class="flashcard-3d" id="flashcard3D" onclick="flipCard()">
+                        <div class="flashcard-face flashcard-front">
+                            <div class="flashcard-label">PREGUNTA</div>
+                            <div class="flashcard-text" id="questionText"></div>
+                            <div class="flip-hint">👆 Click para ver respuesta</div>
+                        </div>
+                        <div class="flashcard-face flashcard-back">
+                        <div class="flashcard-label">RESPUESTA</div>
+            <div class="flashcard-text">
+        <div id="answerText"></div>
+    </div>
+</div>
+                    </div>
+                </div>
+
+                <div id="studyActions" style="display: none; margin-top: 2rem;">
+                    <p style="text-align: center; margin-bottom: 1rem; font-weight: 600; color: var(--text-secondary);">
+                        ¿Qué tan bien lo recordaste?
+                    </p>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <button class="btn" onclick="answerCard('mal')" style="background: var(--danger); color: white; padding: 1rem;">
+                         Mal<br><small style="opacity: 0.8;">Revisar pronto</small>
+                        </button>
+                        <button class="btn" onclick="answerCard('regular')" style="background: var(--warning); color: white; padding: 1rem;">
+                        ⚠️ Regular<br><small style="opacity: 0.8;">Revisar después</small>
+                        </button>
+                        <button class="btn" onclick="answerCard('bien')" style="background: var(--success); color: white; padding: 1rem;">
+                        ✅ Bien<br><small style="opacity: 0.8;">Lo domino</small>
+                    </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pantalla de resultados -->
+            <div id="studyResults" class="study-screen" style="display: none;">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+                    <h3 style="margin-bottom: 1rem;">¡Sesión Completada!</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0;">
+                        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px;">
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--success);" id="resultBien">0</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Bien</div>
+                        </div>
+                        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px;">
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--warning);" id="resultRegular">0</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Regular</div>
+                        </div>
+                        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px;">
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--danger);" id="resultMal">0</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Mal</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <button class="btn btn-secondary" onclick="closeStudyModal()">
+                            Cerrar
+                        </button>
+                        <button class="btn btn-primary" onclick="restartStudy()">
+                            🔄 Estudiar Otra Vez
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script>
+     // ============================================
+// SISTEMA DE FILTROS MEJORADO
+// ============================================
+
+let currentFilters = {
+    search: '',
+    nivel: 'all',
+    materia: 'all'
+};
+
+// Búsqueda en tiempo real
+const searchInput = document.getElementById('searchInput');
+if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+        currentFilters.search = e.target.value.toLowerCase();
+        applyFilters();
+    });
+}
+
+// Filtros de nivel (sidebar)
+document.querySelectorAll('[data-filter]').forEach(item => {
+    item.addEventListener('click', () => {
+        // Remover active de todos
+        document.querySelectorAll('[data-filter]').forEach(el => el.classList.remove('active'));
+        // Activar el clickeado
+        item.classList.add('active');
+        
+        currentFilters.nivel = item.dataset.filter;
+        applyFilters();
+    });
+});
+
+// Filtros de materia (sidebar)
+document.querySelectorAll('[data-filter-materia]').forEach(item => {
+    item.addEventListener('click', () => {
+        // Remover active de todos
+        document.querySelectorAll('[data-filter-materia]').forEach(el => el.classList.remove('active'));
+        // Activar el clickeado
+        item.classList.add('active');
+        
+        currentFilters.materia = item.dataset.filterMateria;
+        applyFilters();
+    });
+});
+
+// Función para aplicar todos los filtros
+function applyFilters() {
+    const flashcards = document.querySelectorAll('.flashcard-item');
+    let visibleCount = 0;
+    
+    flashcards.forEach(card => {
+        const pregunta = card.querySelector('.flashcard-question').textContent.toLowerCase();
+        const respuesta = card.querySelector('.flashcard-answer').textContent.toLowerCase();
+        const cardMateria = card.dataset.materia || '';
+        const cardNivel = card.dataset.nivel;
+
+        // Filtro de búsqueda
+        const matchSearch = !currentFilters.search || 
+            pregunta.includes(currentFilters.search) || 
+            respuesta.includes(currentFilters.search);
+
+        // Filtro de nivel
+        const matchNivel = currentFilters.nivel === 'all' || 
+            cardNivel === currentFilters.nivel;
+
+        // Filtro de materia
+        const matchMateria = currentFilters.materia === 'all' || 
+            cardMateria === currentFilters.materia;
+
+        // Mostrar/ocultar según filtros
+        if (matchSearch && matchNivel && matchMateria) {
+            card.style.display = 'block';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    // Mostrar mensaje si no hay resultados
+    const grid = document.getElementById('flashcardsGrid');
+    let noResults = document.getElementById('noResultsMessage');
+    
+    if (visibleCount === 0 && grid) {
+        if (!noResults) {
+            noResults = document.createElement('div');
+            noResults.id = 'noResultsMessage';
+            noResults.className = 'empty-state';
+            noResults.style.gridColumn = '1 / -1';
+            noResults.innerHTML = `
+                <div class="empty-state-icon">🔍</div>
+                <h3>No se encontraron flashcards</h3>
+                <p>Intenta ajustar los filtros o crear una nueva flashcard</p>
+            `;
+            grid.appendChild(noResults);
+        }
+        noResults.style.display = 'block';
+    } else if (noResults) {
+        noResults.style.display = 'none';
+    }
+}
+
+// ============================================
+// MODAL CREATE/EDIT
+// ============================================
+
+function openCreateModal() {
+    document.getElementById('modalTitle').textContent = 'Nueva Flashcard';
+    document.getElementById('flashcardForm').reset();
+    document.getElementById('flashcardId').value = '';
+    document.getElementById('flashcardModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('flashcardModal').classList.remove('active');
+}
+
+async function editFlashcard(id) {
+    try {
+        const response = await fetch(`/api/flashcards`);
+        const data = await response.json();
+        const flashcard = data.flashcards.find(f => f.id === id);
+
+        if (flashcard) {
+            document.getElementById('modalTitle').textContent = 'Editar Flashcard';
+            document.getElementById('flashcardId').value = flashcard.id;
+            document.getElementById('materiaId').value = flashcard.materia_id || '';
+            document.getElementById('pregunta').value = flashcard.pregunta;
+            document.getElementById('respuesta').value = flashcard.respuesta;
+            document.getElementById('flashcardModal').classList.add('active');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al cargar flashcard');
+    }
+}
+
+// ============================================
+// GUARDAR FLASHCARD (CREATE/UPDATE)
+// ============================================
+
+document.getElementById('flashcardForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const flashcardId = document.getElementById('flashcardId').value;
+    const formData = {
+        materia_id: document.getElementById('materiaId').value || null,
+        pregunta: document.getElementById('pregunta').value,
+        respuesta: document.getElementById('respuesta').value
+    };
+
+    try {
+        const url = flashcardId ? `/api/flashcards/${flashcardId}` : '/api/flashcards';
+        const method = flashcardId ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            const error = await response.json();
+            alert('Error al guardar flashcard: ' + (error.error || 'Error desconocido'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al guardar flashcard: ' + error.message);
+    }
+});
+
+// ============================================
+// DELETE FLASHCARD
+// ============================================
+
+async function deleteFlashcard(id) {
+    if (!confirm('¿Estás seguro de eliminar esta flashcard?')) return;
+
+    try {
+        const response = await fetch(`/api/flashcards/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            alert('Error al eliminar flashcard');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al eliminar flashcard');
+    }
+}
+
+
+// ============================================
+// CERRAR MODALES AL HACER CLICK FUERA
+// ============================================
+
+document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.remove('active');
+        }
+    });
+});
+
+// ============================================
+// MENÚ DE USUARIO
+// ============================================
+
+const userMenuBtn = document.getElementById('userMenuBtn');
+const userMenuDropdown = document.getElementById('userMenuDropdown');
+
+if (userMenuBtn && userMenuDropdown) {
+    userMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userMenuDropdown.classList.toggle('active');
+    });
+
+    document.addEventListener('click', () => {
+        userMenuDropdown.classList.remove('active');
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            userMenuDropdown.classList.remove('active');
+        }
+    });
+}
+
+// ============================================
+// MODO ESTUDIO
+// ============================================
+
+let studySession = {
+    flashcards: [],
+    currentIndex: 0,
+    results: { bien: 0, regular: 0, mal: 0 },
+    isFlipped: false
+};
+
+// Abrir modal de estudio
+function openStudyModal() {
+    document.getElementById('studyModal').classList.add('active');
+    document.getElementById('studyStart').style.display = 'block';
+    document.getElementById('studySession').style.display = 'none';
+    document.getElementById('studyResults').style.display = 'none';
+}
+
+// Cerrar modal
+function closeStudyModal() {
+    document.getElementById('studyModal').classList.remove('active');
+    studySession = {
+        flashcards: [],
+        currentIndex: 0,
+        results: { bien: 0, regular: 0, mal: 0 },
+        isFlipped: false
+    };
+}
+
+// Iniciar sesión de estudio
+async function startStudySession() {
+    const filter = document.getElementById('studyFilter').value;
+    
+    try {
+        // Obtener flashcards
+        const response = await fetch('/api/flashcards');
+        const data = await response.json();
+        
+        if (!data.success) {
+            alert('Error al cargar flashcards');
+            return;
+        }
+        
+        let flashcards = data.flashcards;
+        
+        // Aplicar filtros
+        if (filter === 'pending') {
+            const today = new Date().toISOString().split('T')[0];
+            flashcards = flashcards.filter(f => f.proxima_revision <= today);
+        } else if (filter.startsWith('subject-')) {
+            const subjectId = parseInt(filter.replace('subject-', ''));
+            flashcards = flashcards.filter(f => f.materia_id === subjectId);
+        }
+        
+        // Verificar que haya flashcards
+        if (flashcards.length === 0) {
+            alert('No hay flashcards disponibles con ese filtro');
+            return;
+        }
+        
+        // Mezclar aleatoriamente
+        flashcards.sort(() => Math.random() - 0.5);
+        
+        // Inicializar sesión
+        studySession.flashcards = flashcards;
+        studySession.currentIndex = 0;
+        studySession.results = { bien: 0, regular: 0, mal: 0 };
+        studySession.isFlipped = false;
+        
+        // Mostrar pantalla de estudio
+        document.getElementById('studyStart').style.display = 'none';
+        document.getElementById('studySession').style.display = 'block';
+        
+        // Cargar primera flashcard
+        loadCurrentFlashcard();
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al iniciar sesión de estudio');
+    }
+}
+
+// Cargar flashcard actual
+function loadCurrentFlashcard() {
+    const card = studySession.flashcards[studySession.currentIndex];
+    const total = studySession.flashcards.length;
+    
+    // Actualizar contador
+    document.getElementById('studyCounter').textContent = `${studySession.currentIndex + 1} / ${total}`;
+    
+    // Actualizar barra de progreso
+    const progress = ((studySession.currentIndex) / total) * 100;
+    document.getElementById('studyProgressBar').style.width = progress + '%';
+    
+    // Actualizar score
+    document.getElementById('studyScore').textContent = 
+        `✅ ${studySession.results.bien} | ⚠️ ${studySession.results.regular} | ❌ ${studySession.results.mal}`;
+    
+    // Cargar texto
+    document.getElementById('questionText').textContent = card.pregunta;
+    document.getElementById('answerText').textContent = card.respuesta;
+    
+    // Reset flip
+    document.getElementById('flashcard3D').classList.remove('flipped');
+    studySession.isFlipped = false;
+    
+    // Ocultar botones de respuesta
+    document.getElementById('studyActions').style.display = 'none';
+}
+
+// Voltear tarjeta
+function flipCard() {
+    const card = document.getElementById('flashcard3D');
+    card.classList.toggle('flipped');
+    studySession.isFlipped = !studySession.isFlipped;
+    
+    // Mostrar botones de respuesta si está volteada
+    if (studySession.isFlipped) {
+        document.getElementById('studyActions').style.display = 'block';
+    }
+}
+
+// Registrar respuesta
+async function answerCard(resultado) {
+    const card = studySession.flashcards[studySession.currentIndex];
+    
+    // Actualizar estadísticas locales
+    studySession.results[resultado]++;
+    
+    // Enviar a backend
+    try {
+        await fetch(`/api/flashcards/${card.id}/review`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ resultado })
+        });
+    } catch (error) {
+        console.error('Error al registrar revisión:', error);
+    }
+    
+    // Siguiente flashcard
+    studySession.currentIndex++;
+    
+    if (studySession.currentIndex < studySession.flashcards.length) {
+        // Cargar siguiente
+        setTimeout(() => {
+            loadCurrentFlashcard();
+        }, 300);
+    } else {
+        // Mostrar resultados
+        showStudyResults();
+    }
+}
+
+// Mostrar resultados finales
+function showStudyResults() {
+    document.getElementById('studySession').style.display = 'none';
+    document.getElementById('studyResults').style.display = 'block';
+    
+    document.getElementById('resultBien').textContent = studySession.results.bien;
+    document.getElementById('resultRegular').textContent = studySession.results.regular;
+    document.getElementById('resultMal').textContent = studySession.results.mal;
+}
+
+// Reiniciar estudio
+function restartStudy() {
+    document.getElementById('studyResults').style.display = 'none';
+    document.getElementById('studyStart').style.display = 'block';
+}
+
+</script>
+<script src="/js/session-tracker.js"></script>
+</body>
+</html> 
